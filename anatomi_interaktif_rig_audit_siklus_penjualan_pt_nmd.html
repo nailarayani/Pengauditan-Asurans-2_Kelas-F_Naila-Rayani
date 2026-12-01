@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Isometrik Dinamis: Rig Audit Siklus Penjualan (PT NMD)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #090d16;
+      --card-bg: #111827;
+      --plate-border: #1e293b;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: #e5e7eb;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Engineering Plate Card */
+    .plate-card {
+      background: linear-gradient(180deg, #131c2e 0%, #0d1322 100%);
+      border: 1px solid #1e293b;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Blueprint Grid Background */
+    .blueprint-grid {
+      background-color: #0b101d;
+      background-image: 
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, rgba(6, 182, 212, 0.08) 0%, transparent 70%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+    }
+
+    /* Smooth SVG Transitions */
+    #auditCarriage {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #diverterGate {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 0px -37px;
+    }
+    #dialNeedle {
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Flow Animations */
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    @keyframes scanLaser {
+      0%, 100% { opacity: 0.9; }
+      50% { opacity: 0.35; }
+    }
+
+    .rail-flow-active {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 0.8s linear infinite;
+    }
+
+    .fraud-flow-active {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 0.5s linear infinite;
+    }
+
+    .beacon-pulse {
+      animation: pulseBeacon 1.6s infinite ease-in-out;
+    }
+
+    .laser-beam {
+      animation: scanLaser 1.2s infinite ease-in-out;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #06b6d4;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+    }
+
+    /* Station Interactive Hover */
+    .station-node {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .station-node:hover {
+      filter: brightness(1.3);
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6 flex flex-col items-center">
+
+  <div class="w-full max-w-6xl space-y-4">
+    
+    <!-- Top Engineering Header -->
+    <div class="plate-card rounded-xl overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900/80 border-b border-slate-800 flex flex-wrap justify-between items-center gap-2 text-xs font-mono-tech">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 beacon-pulse"></span>
+          <span class="text-cyan-400 font-bold tracking-wider">FIG 01. RIG-AUDIT-ISO-DYNAMIC</span>
+          <span class="hidden sm:inline text-slate-600">|</span>
+          <span class="text-slate-400">PT NUSANTARA MEGA DISTRIBUSI (KKP BAB 14)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="autoSimBtn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition flex items-center gap-1.5">
+            <span id="autoSimIcon">▶</span> <span id="autoSimText">AUTO-SCAN</span>
+          </button>
+          <button id="xrayBtn" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            X-RAY VIEW
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Workspace: Interactive Isometric Canvas + Live Telemetry Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        
+        <!-- Left/Center: Isometric Rig Viewport (8 cols) -->
+        <div class="lg:col-span-8 relative blueprint-grid flex items-center justify-center min-h-[420px] sm:min-h-[490px] border-b lg:border-b-0 lg:border-r border-slate-800 overflow-hidden select-none">
+          
+          <!-- Floating HUD Overlay Top-Left -->
+          <div class="absolute top-3 left-3 pointer-events-none space-y-1 font-mono-tech text-[10px]">
+            <div class="px-2 py-1 rounded bg-slate-950/80 border border-slate-800 text-slate-400">
+              MODE: <span id="hudModeBadge" class="text-cyan-400 font-bold">VOUCHING (JURNAL → DOKUMEN)</span>
+            </div>
+            <div class="px-2 py-1 rounded bg-slate-950/80 border border-slate-800 text-slate-400">
+              STASIUN AKTIF: <span id="hudStationBadge" class="text-amber-400 font-bold">01 / 04</span>
+            </div>
+          </div>
+
+          <!-- Floating Legend Pill Bottom-Left -->
+          <div class="absolute bottom-3 left-3 pointer-events-none flex flex-wrap gap-2 text-[10px] font-mono-tech">
+            <span class="px-2 py-0.5 rounded bg-sky-950/90 border border-sky-700/50 text-sky-300">● REL KIRI: OCCURRENCE</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-700/50 text-emerald-300">● REL KANAN: COMPLETENESS</span>
+          </div>
+
+          <!-- Interactive SVG Isometric Rig -->
+          <svg class="w-full h-full max-h-[500px]" viewBox="0 0 900 490" id="isoSvg">
+            <defs>
+              <!-- Metallic & Glass Gradients -->
+              <linearGradient id="metalTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#64748b" />
+                <stop offset="100%" stop-color="#334155" />
+              </linearGradient>
+              <linearGradient id="slabTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#131c2e" />
+              </linearGradient>
+              <linearGradient id="reservoirLiquid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#881337" stop-opacity="0.95" />
+              </linearGradient>
+              <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <filter id="glowRose" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Isometric Coordinate Root -->
+            <g id="baseAssembly" transform="translate(450, 235)">
+              
+              <!-- Heavy Rubber Damping Feet -->
+              <ellipse cx="-250" cy="85" rx="18" ry="9" fill="#020617" />
+              <ellipse cx="250" cy="85" rx="18" ry="9" fill="#020617" />
+              <ellipse cx="0" cy="195" rx="22" ry="11" fill="#020617" />
+              <ellipse cx="0" cy="-75" rx="20" ry="10" fill="#020617" />
+
+              <!-- Baseplate 3D Isometric Bed -->
+              <polygon points="-275,25 0,165 275,25 275,48 0,188 -275,48" fill="#090d16" stroke="#1e293b" stroke-width="1.5" />
+              <polygon id="slabSurface" points="0,-115 275,25 0,165 -275,25" fill="url(#slabTop)" stroke="#334155" stroke-width="2" />
+
+              <!-- Precision Calibration Grid Lines on Baseplate -->
+              <g stroke="#334155" stroke-width="1" opacity="0.45">
+                <line x1="-200" y1="-15" x2="75" y2="125" />
+                <line x1="-130" y1="-50" x2="145" y2="90" />
+                <line x1="-60" y1="-85" x2="215" y2="55" />
+                <line x1="-210" y1="55" x2="65" y2="-85" />
+                <line x1="-140" y1="90" x2="135" y2="-50" />
+                <line x1="-70" y1="125" x2="205" y2="-15" />
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- DUAL GUIDE RAILS: VOUCHING (LEFT) vs TRACING (RIGHT)      -->
+              <!-- ========================================================= -->
+
+              <!-- LEFT RAIL: VOUCHING TRACK (Testing Occurrence / Existence) -->
+              <g id="vouchingTrackGroup">
+                <path d="M -170,-35 L -35,115" stroke="#0c4a6e" stroke-width="10" stroke-linecap="round" />
+                <path d="M -170,-35 L -35,115" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
+                <path id="vouchingFlowLine" d="M -170,-35 L -35,115" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" class="rail-flow-active" />
+                <text x="-155" y="65" transform="rotate(47, -155, 65)" fill="#38bdf8" font-size="9" font-family="monospace" font-weight="bold" letter-spacing="1">REL VOUCHING (OCCURRENCE)</text>
+              </g>
+
+              <!-- RIGHT RAIL: TRACING TRACK (Testing Completeness) -->
+              <g id="tracingTrackGroup">
+                <path d="M 30,-55 L 165,95" stroke="#064e3b" stroke-width="10" stroke-linecap="round" />
+                <path d="M 30,-55 L 165,95" stroke="#10b981" stroke-width="5" stroke-linecap="round" />
+                <path id="tracingFlowLine" d="M 30,-55 L 165,95" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" opacity="0.3" />
+                <text x="125" y="10" transform="rotate(47, 125, 10)" fill="#34d399" font-size="9" font-family="monospace" font-weight="bold" letter-spacing="1">REL TRACING (COMPLETENESS)</text>
+              </g>
+
+              <!-- Cross-Links Between Vouching & Tracing Stations -->
+              <g stroke="#475569" stroke-width="1" stroke-dasharray="3,3" opacity="0.5">
+                <line x1="-170" y1="-35" x2="30" y2="-55" />
+                <line x1="-125" y1="15" x2="75" y2="-5" />
+                <line x1="-80" y1="65" x2="120" y2="45" />
+                <line x1="-35" y1="115" x2="165" y2="95" />
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- 4 AUDIT STATIONS (CLICKABLE PILLARS)                      -->
+              <!-- ========================================================= -->
+
+              <!-- Station 1: Otorisasi Kredit & Sales Order -->
+              <g class="station-node" data-stage="0" transform="translate(-170, -35)">
+                <circle cx="0" cy="0" r="6" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5" />
+                <g transform="translate(-26, -24)">
+                  <polygon points="0,-16 14,-9 14,4 0,11 -14,4 -14,-9" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+                  <polygon points="0,-16 14,-9 0,-2 -14,-9" fill="#475569" />
+                  <text x="-18" y="-14" text-anchor="end" fill="#cbd5e1" font-size="9" font-family="monospace" font-weight="bold">1. OTORISASI</text>
+                  <text x="-18" y="-3" text-anchor="end" fill="#64748b" font-size="8" font-family="monospace">SO & Limit Kredit</text>
+                </g>
+              </g>
+
+              <!-- Station 2: Pengiriman Barang (Surat Jalan / BOL) -->
+              <g class="station-node" data-stage="1" transform="translate(-125, 15)">
+                <circle cx="0" cy="0" r="6" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5" />
+                <g transform="translate(-26, -24)">
+                  <polygon points="0,-16 14,-9 14,4 0,11 -14,4 -14,-9" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+                  <polygon points="0,-16 14,-9 0,-2 -14,-9" fill="#475569" />
+                  <text x="-18" y="-14" text-anchor="end" fill="#cbd5e1" font-size="9" font-family="monospace" font-weight="bold">2. PENGIRIMAN</text>
+                  <text x="-18" y="-3" text-anchor="end" fill="#64748b" font-size="8" font-family="monospace">Surat Jalan (BOL)</text>
+                </g>
+              </g>
+
+              <!-- Station 3: Penagihan & Jurnal Penjualan -->
+              <g class="station-node" data-stage="2" transform="translate(-80, 65)">
+                <circle cx="0" cy="0" r="6" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5" />
+                <g transform="translate(-26, -24)">
+                  <polygon points="0,-16 14,-9 14,4 0,11 -14,4 -14,-9" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+                  <polygon points="0,-16 14,-9 0,-2 -14,-9" fill="#475569" />
+                  <text x="-18" y="-14" text-anchor="end" fill="#cbd5e1" font-size="9" font-family="monospace" font-weight="bold">3. PENCATATAN</text>
+                  <text x="-18" y="-3" text-anchor="end" fill="#64748b" font-size="8" font-family="monospace">Faktur & Jurnal</text>
+                </g>
+              </g>
+
+              <!-- Station 4: Penerimaan Kas & Pelunasan Piutang -->
+              <g class="station-node" data-stage="3" transform="translate(-35, 115)">
+                <circle cx="0" cy="0" r="6" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5" />
+                <g transform="translate(-26, -24)">
+                  <polygon points="0,-16 14,-9 14,4 0,11 -14,4 -14,-9" fill="#334155" stroke="#64748b" stroke-width="1.2" />
+                  <polygon points="0,-16 14,-9 0,-2 -14,-9" fill="#475569" />
+                  <text x="-18" y="-14" text-anchor="end" fill="#cbd5e1" font-size="9" font-family="monospace" font-weight="bold">4. PENERIMAAN</text>
+                  <text x="-18" y="-3" text-anchor="end" fill="#64748b" font-size="8" font-family="monospace">Kas & Bukti Bank</text>
+                </g>
+              </g>
+
+              <!-- Right Track Station Markers (Clickable too) -->
+              <circle class="station-node" data-stage="0" cx="30" cy="-55" r="5" fill="#10b981" stroke="#d1fae5" stroke-width="1.2" />
+              <circle class="station-node" data-stage="1" cx="75" cy="-5" r="5" fill="#10b981" stroke="#d1fae5" stroke-width="1.2" />
+              <circle class="station-node" data-stage="2" cx="120" cy="45" r="5" fill="#10b981" stroke="#d1fae5" stroke-width="1.2" />
+              <circle class="station-node" data-stage="3" cx="165" cy="95" r="5" fill="#10b981" stroke="#d1fae5" stroke-width="1.2" />
+
+              <!-- ========================================================= -->
+              <!-- FRAUD INJECTION VALVE & SIPHON RESERVOIR (PT NMD CASE)    -->
+              <!-- ========================================================= -->
+
+              <!-- Diversion Siphon Pipe from Station 3 & 4 to Misstatement Reservoir -->
+              <path id="diversionPipeBg" d="M -80,65 C -20,85 15,95 35,105 C 65,120 90,130 115,152" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round" />
+              <path id="diversionPipe" d="M -80,65 C -20,85 15,95 35,105 C 65,120 90,130 115,152" fill="none" stroke="#475569" stroke-width="3.5" stroke-dasharray="4,4" />
+
+              <!-- Lapping & Fictitious Credit Memo Valve Assembly -->
+              <g id="fraudValveAssembly" transform="translate(35, 105)">
+                <ellipse cx="0" cy="0" rx="18" ry="9" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+                <rect x="-4" y="-36" width="8" height="32" fill="#475569" stroke="#64748b" stroke-width="1" />
+                
+                <!-- Rotating Diverter Arm -->
+                <g id="diverterGate" transform="rotate(0)">
+                  <polygon points="-20,-41 20,-41 24,-34 -24,-34" fill="#64748b" stroke="#cbd5e1" stroke-width="1" />
+                  <circle cx="0" cy="-37.5" r="5" fill="#475569" id="valveStatusLed" />
+                </g>
+                <text id="valveLabelText" x="28" y="-34" fill="#94a3b8" font-size="9" font-family="monospace" font-weight="bold">KATUP LAPPING: TERTUTUP</text>
+              </g>
+
+              <!-- Misstatement Reservoir Tank (Rp 400 Jt Capacity) -->
+              <g transform="translate(115, 152)">
+                <!-- Tank Shadow -->
+                <ellipse cx="0" cy="24" rx="28" ry="12" fill="#020617" opacity="0.8" />
+                <!-- Glass Cylinder Body -->
+                <polygon points="-26,-4 26,-4 22,22 -22,22" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+                <!-- Dynamic Rose Liquid Fill (Hidden when Rp 0) -->
+                <g id="reservoirFillGroup" opacity="0" style="transition: opacity 0.4s ease;">
+                  <polygon points="-24,4 24,4 21,21 -21,21" fill="url(#reservoirLiquid)" filter="url(#glowRose)" />
+                  <ellipse cx="0" cy="4" rx="24" ry="8" fill="#fb7185" opacity="0.85" />
+                </g>
+                <!-- Top Rim -->
+                <ellipse cx="0" cy="-4" rx="26" ry="9" fill="none" stroke="#64748b" stroke-width="1.5" />
+                <text x="0" y="36" text-anchor="middle" fill="#f43f5e" font-size="9" font-family="monospace" font-weight="bold">RESERVOIR SALAH SAJI</text>
+                <text x="0" y="48" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="monospace" font-weight="bold" id="drainValue">Rp 0</text>
+              </g>
+
+              <!-- ========================================================= -->
+              <!-- MOBILE AUDIT INSPECTION CARRIAGE (SLIDING PLUNGER)        -->
+              <!-- ========================================================= -->
+              <g id="auditCarriage" transform="translate(-170, -35)">
+                <!-- Laser Scanning Ring on Rail -->
+                <ellipse id="scanRing" cx="0" cy="0" rx="16" ry="8" fill="none" stroke="#06b6d4" stroke-width="2" class="laser-beam" />
+                <!-- Carriage Bronze Bushing -->
+                <ellipse cx="0" cy="0" rx="11" ry="5.5" fill="#b45309" stroke="#f59e0b" stroke-width="1.2" />
+                
+                <!-- Vertical Chrome Piston Shaft -->
+                <rect x="-3.5" y="-44" width="7" height="44" fill="url(#metalTop)" stroke="#94a3b8" stroke-width="0.8" />
+                
+                <!-- Precision Dial Indicator Gauge -->
+                <g transform="translate(0, -58)">
+                  <!-- Outer Bezel -->
+                  <ellipse cx="0" cy="0" rx="25" ry="16" fill="#090d16" stroke="#06b6d4" stroke-width="2.2" id="dialBezel" />
+                  <!-- Inner Scale Arc -->
+                  <path d="M -16,2 A 16,10 0 1,1 16,2" fill="none" stroke="#334155" stroke-width="2" />
+                  <!-- Tick Marks -->
+                  <line x1="-16" y1="0" x2="-11" y2="0" stroke="#94a3b8" stroke-width="1.2" />
+                  <line x1="16" y1="0" x2="11" y2="0" stroke="#f43f5e" stroke-width="1.5" />
+                  <line x1="0" y1="-10" x2="0" y2="-6" stroke="#94a3b8" stroke-width="1.2" />
+                  <!-- Deflecting Needle -->
+                  <line id="dialNeedle" x1="0" y1="0" x2="-10" y2="-5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="0" cy="0" r="3.5" fill="#06b6d4" id="dialCenterDot" />
+                </g>
+
+                <!-- Top Knurled Plunger Cap -->
+                <polygon points="-8,-82 8,-82 10,-75 -10,-75" fill="#94a3b8" stroke="#f8fafc" stroke-width="1" />
+                
+                <!-- Vertical Inspection Probe Laser -->
+                <line id="probeBeam" x1="0" y1="-42" x2="0" y2="0" stroke="#06b6d4" stroke-width="2" stroke-dasharray="3,2" class="laser-beam" />
+              </g>
+
+            </g>
+          </svg>
+        </div>
+
+        <!-- Right: KKP Bab 14 & Arens Technical Inspector Panel (4 cols) -->
+        <div class="lg:col-span-4 p-4 sm:p-5 bg-slate-900/50 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <!-- Stage Title & Assertion Badge -->
+            <div class="border-b border-slate-800 pb-3">
+              <div class="flex items-center justify-between text-[11px] font-mono-tech text-cyan-400 mb-1">
+                <span id="inspectorStepTag">TAHAP 01 // SIKLUS PENJUALAN</span>
+                <span id="inspectorAssertionBadge" class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">OCCURRENCE</span>
+              </div>
+              <h2 id="inspectorTitle" class="text-base font-bold text-white">1. Penerimaan Order & Otorisasi Kredit</h2>
+            </div>
+
+            <!-- Substantive Procedure Description -->
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+                <div class="font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Prosedur Pengujian (Arens Ch. 14)</div>
+                <p id="inspectorProcedure" class="text-slate-200 leading-relaxed">
+                  Vouching sampel jurnal penjualan ke Sales Order yang telah diotorisasi bagian kredit PT Nusantara Mega Distribusi untuk mencegah penjualan fiktif.
+                </p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+                <div class="font-mono-tech text-[10px] text-slate-400 uppercase mb-1">Dokumen Sumber & Bukti Audit</div>
+                <p id="inspectorDocs" class="text-cyan-300 font-mono-tech text-[11px]">
+                  Customer PO ➔ Sales Order (SO) ➔ Persetujuan Limit Kredit
+                </p>
+              </div>
+            </div>
+
+            <!-- Fraud Case Alert Box (Dynamic when Lapping Valve is Active) -->
+            <div id="fraudAlertCard" class="p-3 rounded-lg bg-slate-900 border border-slate-800 transition-all duration-300">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-400" id="fraudCardHeader">
+                  STATUS PENGENDALIAN INTERNAL
+                </span>
+                <span id="fraudRiskPill" class="px-2 py-0.5 rounded text-[10px] font-mono-tech bg-emerald-950 text-emerald-400 border border-emerald-800">
+                  CR: RENDAH
+                </span>
+              </div>
+              <p id="fraudCardBody" class="text-xs text-slate-400 leading-relaxed">
+                Sistem berjalan normal. Tidak terdeteksi penyimpangan pemisahan tugas antara fungsi kasir dan pencatatan piutang usaha.
+              </p>
+              
+              <!-- Breakdown of Rp 400 Jt Misstatement (Shown only when Fraud Active) -->
+              <div id="fraudBreakdown" class="hidden mt-3 pt-2.5 border-t border-rose-900/50 space-y-1.5 font-mono-tech text-[11px]">
+                <div class="flex justify-between text-rose-300">
+                  <span>• Skema Lapping Kasir:</span>
+                  <span class="font-bold">Rp 185.000.000</span>
+                </div>
+                <div class="flex justify-between text-rose-300">
+                  <span>• Memo Kredit Fiktif:</span>
+                  <span class="font-bold">Rp 215.000.000</span>
+                </div>
+                <div class="flex justify-between text-amber-400 pt-1 border-t border-rose-900/40 font-bold">
+                  <span>TOTAL SALAH SAJI KKP:</span>
+                  <span>Rp 400.000.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Stage Selector Buttons -->
+          <div class="pt-2 border-t border-slate-800">
+            <div class="text-[10px] font-mono-tech text-slate-500 uppercase mb-2">Lompat Langsung ke Stasiun:</div>
+            <div class="grid grid-cols-4 gap-1.5 font-mono-tech text-xs">
+              <button class="stage-quick-btn py-1.5 rounded bg-cyan-950 border border-cyan-700 text-cyan-300 font-bold" data-stage="0">01</button>
+              <button class="stage-quick-btn py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-400 hover:text-white" data-stage="1">02</button>
+              <button class="stage-quick-btn py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-400 hover:text-white" data-stage="2">03</button>
+              <button class="stage-quick-btn py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-400 hover:text-white" data-stage="3">04</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Mechanical Control Deck -->
+      <div class="p-4 sm:px-6 bg-slate-950 border-t border-slate-800 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        
+        <!-- Slider Control (6 cols) -->
+        <div class="md:col-span-6 space-y-1.5">
+          <div class="flex justify-between text-[11px] font-mono-tech">
+            <span class="text-slate-400">POSISI PLUNGER AUDIT (STROKE)</span>
+            <span id="stageLabel" class="text-cyan-400 font-bold">1. ORDER & OTORISASI</span>
+          </div>
+          <input type="range" id="stageSlider" min="0" max="3" step="1" value="0" class="w-full">
+        </div>
+
+        <!-- Vouching vs Tracing Toggle (3 cols) -->
+        <div class="md:col-span-3">
+          <button id="vectorToggle" class="w-full py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-600/60 text-sky-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg">
+            <span>⇄</span>
+            <span id="vectorName">VOUCHING (OCCURRENCE)</span>
+          </button>
+        </div>
+
+        <!-- Fraud Lapping Valve Trigger (3 cols) -->
+        <div class="md:col-span-3">
+          <button id="fraudToggle" class="w-full py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg">
+            <span>⚠️</span>
+            <span id="fraudBtnLabel">INJEKSI FRAUD KKP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Telemetry Status Bar -->
+      <div class="px-4 py-2.5 bg-black/60 border-t border-slate-800/80 flex flex-wrap justify-between items-center gap-2 text-[11px] font-mono-tech">
+        <span class="text-slate-500">KLIK STASIUN PADA RIG ATAU GESER SLIDER UNTUK KALIBRASI PROSEDUR</span>
+        <span id="telemetryData" class="text-amber-400 font-semibold">
+          ASERSI: OCCURRENCE // CR: RENDAH // SALAH SAJI: RP 0
+        </span>
+      </div>
+    </div>
+
+    <!-- Compact Engineering Architecture Legend -->
+    <div class="plate-card rounded-xl p-4 sm:p-5 text-xs text-slate-400 space-y-3">
+      <div class="flex items-center gap-2 text-slate-200 font-semibold">
+        <span class="text-cyan-400 font-mono-tech">[SPESIFIKASI MEKANIS]</span>
+        <span>Arsitektur Pengujian Substantif Siklus Penjualan & Penagihan (Arens Bab 14 & KKP PT NMD)</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+        <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800/80">
+          <div class="text-sky-400 font-mono-tech font-bold mb-1">01. REL VOUCHING (KIRI)</div>
+          <p>Menelusuri mundur dari <strong>Jurnal Penjualan ➔ Dokumen Pengiriman</strong> untuk menguji asersi <em>Occurrence</em> (mencegah pencatatan penjualan fiktif).</p>
+        </div>
+        <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800/80">
+          <div class="text-emerald-400 font-mono-tech font-bold mb-1">02. REL TRACING (KANAN)</div>
+          <p>Menelusuri maju dari <strong>Dokumen Pengiriman ➔ Jurnal Penjualan</strong> untuk menguji asersi <em>Completeness</em> (memastikan semua kiriman tertagih).</p>
+        </div>
+        <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800/80">
+          <div class="text-rose-400 font-mono-tech font-bold mb-1">03. KATUP LAPPING & RETUR</div>
+          <p>Simulasi kelemahan pengendalian pada PT NMD: penggelapan pelunasan piutang (<strong>Rp 185 Jt</strong>) yang ditutup dengan memo kredit fiktif (<strong>Rp 215 Jt</strong>).</p>
+        </div>
+        <div class="p-2.5 rounded bg-slate-900/80 border border-slate-800/80">
+          <div class="text-amber-400 font-mono-tech font-bold mb-1">04. DIAL INDICATOR GAUGE</div>
+          <p>Mengukur defleksi risiko pengendalian (<em>Control Risk</em>) dan mengindikasikan kebutuhan perluasan konfirmasi positif piutang usaha.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Domain Model: KKP Bab 14 (PT Nusantara Mega Distribusi) & Arens Ch. 14
+    const auditModel = {
+      currentStage: 0,
+      mode: 'vouching', // 'vouching' | 'tracing'
+      isFraudActive: false,
+      isAutoScanning: false,
+      isXray: false,
+      autoScanTimer: null,
+      stages: [
+        {
+          shortName: "1. ORDER & OTORISASI",
+          title: "1. Penerimaan Order & Otorisasi Kredit",
+          docs: "Customer PO ➔ Sales Order (SO) ➔ Otorisasi Limit Kredit",
+          vouchingProc: "Vouching sampel penjualan tercatat ke Sales Order yang telah disetujui bagian kredit PT NMD untuk memastikan transaksi valid dan otentik.",
+          tracingProc: "Tracing dari Sales Order pelanggan yang disetujui ke dokumen pengiriman untuk memastikan tidak ada pesanan valid yang terlewat.",
+          fraudImpact: "Otorisasi kredit lemah memungkinkan pembuatan pesanan/faktur fiktif ke pelanggan tidak aktif untuk menutupi selisih saldo."
+        },
+        {
+          shortName: "2. PENGIRIMAN FISIK",
+          title: "2. Pengiriman Barang & Surat Jalan",
+          docs: "Sales Order ➔ Surat Jalan (Bill of Lading) ➔ Log Gudang",
+          vouchingProc: "Vouching jurnal penjualan ke dokumen pengiriman (Bill of Lading) bernomor urut tercetak sebagai bukti perpindahan hak barang.",
+          tracingProc: "Tracing sampel Surat Jalan dari gudang ke salinan faktur penjualan dan jurnal penjualan untuk menguji kelengkapan (Completeness).",
+          fraudImpact: "Ditemukan penerbitan Memo Kredit retur tanpa disertai bukti penerimaan kembali barang fisik di gudang PT NMD."
+        },
+        {
+          shortName: "3. FAKTUR & PENCATATAN",
+          title: "3. Penagihan Faktur & Jurnal Penjualan",
+          docs: "Faktur Penjualan ➔ Jurnal Penjualan ➔ Buku Pembantu Piutang",
+          vouchingProc: "Memeriksa kesesuaian harga, kuantitas, dan perkalian matematis pada faktur terhadap daftar harga resmi serta jurnal penjualan.",
+          tracingProc: "Menelusuri faktur penjualan ke posting Buku Pembantu Piutang Usaha dan Buku Besar untuk menjamin akurasi pencatatan.",
+          fraudImpact: "Terdeteksi Memo Kredit fiktif senilai Rp 215.000.000 yang diinput untuk menghapus saldo piutang pelanggan tertentu secara tidak sah."
+        },
+        {
+          shortName: "4. PENERIMAAN KAS",
+          title: "4. Penerimaan Kas & Pelunasan Piutang",
+          docs: "Remittance Advice ➔ Bukti Setor Bank ➔ Jurnal Penerimaan Kas",
+          vouchingProc: "Validasi kredit pada Buku Pembantu Piutang terhadap bukti setor bank (rekening koran) dan tanggal penerimaan kas aktual.",
+          tracingProc: "Menelusuri daftar penerimaan kas harian (prelisting) ke jurnal penerimaan kas dan rekening koran untuk mendeteksi jeda penyetoran.",
+          fraudImpact: "Terjadi skema Lapping oleh kasir sebesar Rp 185.000.000: pelunasan pelanggan A digelapkan dan ditutup dengan setoran pelanggan B berikutnya."
+        }
+      ],
+      fraudValues: {
+        lapping: 185000000,
+        fictitiousMemo: 215000000,
+        totalMisstatement: 400000000
+      }
+    };
+
+    // Isometric Coordinates along Left Rail (Vouching)
+    const leftRailCoords = [
+      { x: -170, y: -35 },
+      { x: -125, y: 15 },
+      { x: -80, y: 65 },
+      { x: -35, y: 115 }
+    ];
+
+    // Isometric Coordinates along Right Rail (Tracing)
+    const rightRailCoords = [
+      { x: 30, y: -55 },
+      { x: 75, y: -5 },
+      { x: 120, y: 45 },
+      { x: 165, y: 95 }
+    ];
+
+    // DOM Cache
+    const stageSlider = document.getElementById('stageSlider');
+    const stageLabel = document.getElementById('stageLabel');
+    const vectorToggle = document.getElementById('vectorToggle');
+    const vectorName = document.getElementById('vectorName');
+    const fraudToggle = document.getElementById('fraudToggle');
+    const fraudBtnLabel = document.getElementById('fraudBtnLabel');
+    const autoSimBtn = document.getElementById('autoSimBtn');
+    const autoSimIcon = document.getElementById('autoSimIcon');
+    const autoSimText = document.getElementById('autoSimText');
+    const xrayBtn = document.getElementById('xrayBtn');
+
+    // SVG Elements
+    const auditCarriage = document.getElementById('auditCarriage');
+    const dialNeedle = document.getElementById('dialNeedle');
+    const dialBezel = document.getElementById('dialBezel');
+    const dialCenterDot = document.getElementById('dialCenterDot');
+    const probeBeam = document.getElementById('probeBeam');
+    const scanRing = document.getElementById('scanRing');
+    const vouchingFlowLine = document.getElementById('vouchingFlowLine');
+    const tracingFlowLine = document.getElementById('tracingFlowLine');
+    const diverterGate = document.getElementById('diverterGate');
+    const valveStatusLed = document.getElementById('valveStatusLed');
+    const valveLabelText = document.getElementById('valveLabelText');
+    const diversionPipe = document.getElementById('diversionPipe');
+    const reservoirFillGroup = document.getElementById('reservoirFillGroup');
+    const drainValue = document.getElementById('drainValue');
+    const slabSurface = document.getElementById('slabSurface');
+
+    // Inspector & HUD Elements
+    const hudModeBadge = document.getElementById('hudModeBadge');
+    const hudStationBadge = document.getElementById('hudStationBadge');
+    const inspectorStepTag = document.getElementById('inspectorStepTag');
+    const inspectorAssertionBadge = document.getElementById('inspectorAssertionBadge');
+    const inspectorTitle = document.getElementById('inspectorTitle');
+    const inspectorProcedure = document.getElementById('inspectorProcedure');
+    const inspectorDocs = document.getElementById('inspectorDocs');
+    const fraudAlertCard = document.getElementById('fraudAlertCard');
+    const fraudCardHeader = document.getElementById('fraudCardHeader');
+    const fraudRiskPill = document.getElementById('fraudRiskPill');
+    const fraudCardBody = document.getElementById('fraudCardBody');
+    const fraudBreakdown = document.getElementById('fraudBreakdown');
+    const telemetryData = document.getElementById('telemetryData');
+    const quickStageBtns = document.querySelectorAll('.stage-quick-btn');
+    const stationNodes = document.querySelectorAll('.station-node');
+
+    function updateRig() {
+      const idx = parseInt(stageSlider.value, 10);
+      auditModel.currentStage = idx;
+      const stageData = auditModel.stages[idx];
+
+      // 1. Update Carriage Position
+      const coords = auditModel.mode === 'vouching' ? leftRailCoords[idx] : rightRailCoords[idx];
+      auditCarriage.setAttribute('transform', `translate(${coords.x}, ${coords.y})`);
+
+      // 2. Rail Flow & Color Theme based on Mode
+      const isVouching = auditModel.mode === 'vouching';
+      const activeColor = auditModel.isFraudActive ? '#f43f5e' : (isVouching ? '#06b6d4' : '#10b981');
+
+      if (isVouching) {
+        vouchingFlowLine.classList.add('rail-flow-active');
+        vouchingFlowLine.setAttribute('opacity', '1');
+        tracingFlowLine.classList.remove('rail-flow-active');
+        tracingFlowLine.setAttribute('opacity', '0.25');
+      } else {
+        tracingFlowLine.classList.add('rail-flow-active');
+        tracingFlowLine.setAttribute('opacity', '1');
+        vouchingFlowLine.classList.remove('rail-flow-active');
+        vouchingFlowLine.setAttribute('opacity', '0.25');
+      }
+
+      dialBezel.setAttribute('stroke', activeColor);
+      dialCenterDot.setAttribute('fill', activeColor);
+      probeBeam.setAttribute('stroke', activeColor);
+      scanRing.setAttribute('stroke', activeColor);
+
+      // 3. Dial Gauge Needle Angle
+      let angleDeg = auditModel.isFraudActive ? 148 : (25 + idx * 25);
+      const rad = (angleDeg * Math.PI) / 180;
+      const nx = -14 * Math.cos(rad);
+      const ny = -9 * Math.sin(rad);
+      dialNeedle.setAttribute('x2', nx.toFixed(1));
+      dialNeedle.setAttribute('y2', ny.toFixed(1));
+      dialNeedle.setAttribute('stroke', auditModel.isFraudActive ? '#f43f5e' : '#f59e0b');
+
+      // 4. Update Labels & HUD
+      stageLabel.textContent = stageData.shortName;
+      hudStationBadge.textContent = `0${idx + 1} / 04`;
+      hudModeBadge.textContent = isVouching ? 'VOUCHING (JURNAL → DOKUMEN)' : 'TRACING (DOKUMEN → JURNAL)';
+      hudModeBadge.className = isVouching ? 'text-cyan-400 font-bold' : 'text-emerald-400 font-bold';
+
+      // 5. Update Right Inspector Panel
+      inspectorStepTag.textContent = `TAHAP 0${idx + 1} // SIKLUS PENJUALAN`;
+      inspectorTitle.textContent = stageData.title;
+      inspectorDocs.textContent = stageData.docs;
+      inspectorProcedure.textContent = isVouching ? stageData.vouchingProc : stageData.tracingProc;
+
+      if (isVouching) {
+        inspectorAssertionBadge.textContent = 'OCCURRENCE';
+        inspectorAssertionBadge.className = 'px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800';
+      } else {
+        inspectorAssertionBadge.textContent = 'COMPLETENESS';
+        inspectorAssertionBadge.className = 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800';
+      }
+
+      // 6. Update Fraud Valve & Alert Card
+      if (auditModel.isFraudActive) {
+        diverterGate.setAttribute('transform', 'rotate(38)');
+        valveStatusLed.setAttribute('fill', '#f43f5e');
+        valveStatusLed.setAttribute('filter', 'url(#glowRose)');
+        valveLabelText.textContent = 'KATUP LAPPING: TERBUKA (BOCOR)';
+        valveLabelText.setAttribute('fill', '#f43f5e');
+
+        diversionPipe.setAttribute('stroke', '#f43f5e');
+        diversionPipe.setAttribute('stroke-width', '4.5');
+        diversionPipe.classList.add('fraud-flow-active');
+
+        reservoirFillGroup.setAttribute('opacity', '1');
+        drainValue.textContent = 'Rp 400.000.000';
+        drainValue.setAttribute('fill', '#fb7185');
+
+        fraudAlertCard.className = 'p-3 rounded-lg bg-rose-950/30 border border-rose-800/80 transition-all duration-300';
+        fraudCardHeader.textContent = 'TEMUAN KKP BAB 14 (ANOMALI TERDETEKSI)';
+        fraudCardHeader.className = 'font-mono-tech text-[10px] font-bold uppercase tracking-wider text-rose-400';
+        fraudRiskPill.textContent = 'CR: TINGGI';
+        fraudRiskPill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-tech bg-rose-950 text-rose-300 border border-rose-700 font-bold';
+        fraudCardBody.textContent = stageData.fraudImpact;
+        fraudCardBody.className = 'text-xs text-rose-200/90 leading-relaxed';
+        fraudBreakdown.classList.remove('hidden');
+      } else {
+        diverterGate.setAttribute('transform', 'rotate(0)');
+        valveStatusLed.setAttribute('fill', '#475569');
+        valveStatusLed.removeAttribute('filter');
+        valveLabelText.textContent = 'KATUP LAPPING: TERTUTUP';
+        valveLabelText.setAttribute('fill', '#94a3b8');
+
+        diversionPipe.setAttribute('stroke', '#475569');
+        diversionPipe.setAttribute('stroke-width', '3.5');
+        diversionPipe.classList.remove('fraud-flow-active');
+
+        reservoirFillGroup.setAttribute('opacity', '0');
+        drainValue.textContent = 'Rp 0';
+        drainValue.setAttribute('fill', '#94a3b8');
+
+        fraudAlertCard.className = 'p-3 rounded-lg bg-slate-900 border border-slate-800 transition-all duration-300';
+        fraudCardHeader.textContent = 'STATUS PENGENDALIAN INTERNAL';
+        fraudCardHeader.className = 'font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-400';
+        fraudRiskPill.textContent = 'CR: RENDAH';
+        fraudRiskPill.className = 'px-2 py-0.5 rounded text-[10px] font-mono-tech bg-emerald-950 text-emerald-400 border border-emerald-800';
+        fraudCardBody.textContent = 'Pemisahan tugas kasir dan pencatatan piutang berjalan efektif. Tidak ada penyimpangan material.';
+        fraudCardBody.className = 'text-xs text-slate-400 leading-relaxed';
+        fraudBreakdown.classList.add('hidden');
+      }
+
+      // 7. Highlight Quick Stage Buttons
+      quickStageBtns.forEach(btn => {
+        const btnStage = parseInt(btn.getAttribute('data-stage'), 10);
+        if (btnStage === idx) {
+          btn.className = 'stage-quick-btn py-1.5 rounded bg-cyan-950 border border-cyan-500 text-cyan-300 font-bold shadow';
+        } else {
+          btn.className = 'stage-quick-btn py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-400 hover:text-white transition';
+        }
+      });
+
+      // 8. Footer Telemetry String
+      const assertionStr = isVouching ? 'OCCURRENCE' : 'COMPLETENESS';
+      const crStr = auditModel.isFraudActive ? 'TINGGI (DEFISIENSI)' : 'RENDAH';
+      const misStr = auditModel.isFraudActive ? 'RP 400.000.000' : 'RP 0';
+      telemetryData.textContent = `ASERSI: ${assertionStr} // CR: ${crStr} // SALAH SAJI: ${misStr}`;
+    }
+
+    // Event Listeners
+    stageSlider.addEventListener('input', () => {
+      stopAutoScan();
+      updateRig();
+    });
+
+    vectorToggle.addEventListener('click', () => {
+      if (auditModel.mode === 'vouching') {
+        auditModel.mode = 'tracing';
+        vectorName.textContent = 'TRACING (COMPLETENESS)';
+        vectorToggle.className = 'w-full py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-emerald-500/70 text-emerald-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg';
+      } else {
+        auditModel.mode = 'vouching';
+        vectorName.textContent = 'VOUCHING (OCCURRENCE)';
+        vectorToggle.className = 'w-full py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-600/60 text-sky-300 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg';
+      }
+      updateRig();
+    });
+
+    fraudToggle.addEventListener('click', () => {
+      auditModel.isFraudActive = !auditModel.isFraudActive;
+      if (auditModel.isFraudActive) {
+        fraudToggle.className = 'w-full py-2.5 px-3 rounded-lg bg-rose-950/80 hover:bg-rose-900/80 border border-rose-500 text-rose-200 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg shadow-rose-950/40';
+        fraudBtnLabel.textContent = 'KATUP LAPPING: AKTIF';
+      } else {
+        fraudToggle.className = 'w-full py-2.5 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono-tech text-xs font-semibold flex items-center justify-center gap-2 transition shadow-lg';
+        fraudBtnLabel.textContent = 'INJEKSI FRAUD KKP';
+      }
+      updateRig();
+    });
+
+    // Clickable Station Nodes on SVG & Quick Buttons
+    function jumpToStage(stageIndex) {
+      stopAutoScan();
+      stageSlider.value = stageIndex;
+      updateRig();
+    }
+
+    stationNodes.forEach(node => {
+      node.addEventListener('click', () => {
+        jumpToStage(node.getAttribute('data-stage'));
+      });
+    });
+
+    quickStageBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        jumpToStage(btn.getAttribute('data-stage'));
+      });
+    });
+
+    // Auto-Scan Cycle Animation
+    function stopAutoScan() {
+      if (auditModel.isAutoScanning) {
+        auditModel.isAutoScanning = false;
+        clearInterval(auditModel.autoScanTimer);
+        autoSimIcon.textContent = '▶';
+        autoSimText.textContent = 'AUTO-SCAN';
+        autoSimBtn.classList.remove('border-cyan-500', 'bg-cyan-950');
+      }
+    }
+
+    autoSimBtn.addEventListener('click', () => {
+      if (auditModel.isAutoScanning) {
+        stopAutoScan();
+      } else {
+        auditModel.isAutoScanning = true;
+        autoSimIcon.textContent = '❚❚';
+        autoSimText.textContent = 'SCANNING...';
+        autoSimBtn.classList.add('border-cyan-500', 'bg-cyan-950');
+        auditModel.autoScanTimer = setInterval(() => {
+          let next = (parseInt(stageSlider.value, 10) + 1) % 4;
+          stageSlider.value = next;
+          updateRig();
+        }, 1600);
+      }
+    });
+
+    // X-Ray Transparency Toggle
+    xrayBtn.addEventListener('click', () => {
+      auditModel.isXray = !auditModel.isXray;
+      if (auditModel.isXray) {
+        slabSurface.setAttribute('fill-opacity', '0.25');
+        xrayBtn.classList.add('border-cyan-500', 'text-cyan-300');
+      } else {
+        slabSurface.setAttribute('fill-opacity', '1');
+        xrayBtn.classList.remove('border-cyan-500', 'text-cyan-300');
+      }
+    });
+
+    // Initialize Rig on Load
+    updateRig();
+  </script>
+</body>
+</html>

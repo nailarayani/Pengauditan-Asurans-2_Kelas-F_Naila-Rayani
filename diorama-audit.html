@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama Interaktif 3D: Audit KKP Bab 14 - PT Nusantara Mega Distribusi</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-card: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-gold: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --border-color: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header & Plakat */
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-bottom: 2px solid var(--accent-gold);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .plaque {
+      border: 2px solid var(--accent-gold);
+      background: linear-gradient(180deg, #78350f, #451a03);
+      padding: 6px 16px;
+      border-radius: 4px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+      display: inline-block;
+    }
+
+    .plaque h1 {
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      color: #fef08a;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .meta-badges {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .badge {
+      background: var(--bg-card);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+    }
+    .badge.gold { border-color: var(--accent-gold); color: #fde047; }
+    .badge.red { border-color: var(--accent-red); color: #fca5a5; }
+
+    /* Layout Utama */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Area Diorama Isometrik */
+    .diorama-container {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .diorama-stage {
+      position: relative;
+      width: 720px;
+      height: 520px;
+      background: #182234;
+      border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      border: 4px solid #3b2514;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      padding: 12px;
+      perspective: 1000px;
+    }
+
+    /* Zona Ruangan */
+    .room-zone {
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(4px);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .room-zone:hover {
+      border-color: var(--accent-blue);
+      background: rgba(51, 65, 85, 0.9);
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .room-zone.active {
+      border-color: var(--accent-gold);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+    }
+
+    .room-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .room-characters {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .mini-char {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      border-left: 3px solid;
+    }
+    .char-auditor { border-left-color: var(--accent-blue); color: #bae6fd; }
+    .char-auditee { border-left-color: var(--accent-gold); color: #fde68a; }
+
+    .hotspot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: var(--accent-red);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      box-shadow: 0 0 10px var(--accent-red);
+      animation: pulse 1.8s infinite;
+      top: 10px;
+      right: 10px;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Panel KKP & Detail Inspeksi */
+    .inspector-panel {
+      flex: 2;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .inspector-panel h2 {
+      font-size: 16px;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kkp-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .kkp-box h3 {
+      font-size: 13px;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 4px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid var(--border-color);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background: var(--bg-card);
+      color: #cbd5e1;
+    }
+
+    .btn-action {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+      margin-top: 6px;
+    }
+    .btn-action:hover { background: #0369a1; }
+
+    /* Footer Kontrol Alur Audit */
+    footer {
+      background: #0b1120;
+      border-top: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-step.active {
+      background: var(--accent-gold);
+      color: #1e1e1e;
+      font-weight: bold;
+      border-color: #b45309;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Plakat Sesuai Diorama -->
+  <header>
+    <div class="plaque">
+      <h1>AUDIT FIELDWORK: PT NUSANTARA MEGA DISTRIBUSI - KAP DRS. HARYANTO & REKAN</h1>
+    </div>
+    <div class="meta-badges">
+      <div class="badge gold">Periode: 31 Des 2023</div>
+      <div class="badge">Benchmark Aset: Rp14,945 M</div>
+      <div class="badge">Planning Mat.: Rp300 Jt</div>
+      <div class="badge red">Proposed AJE: Rp400.000.000</div>
+    </div>
+  </header>
+
+  <!-- Area Kerja Workspace -->
+  <div class="workspace">
+    
+    <!-- Diorama Miniatur 4 Zona -->
+    <div class="diorama-container">
+      <div class="diorama-stage">
+        
+        <!-- Zona 1: Fieldwork Room -->
+        <div class="room-zone active" id="zone-fieldwork" onclick="selectZone('fieldwork')">
+          <div class="hotspot">1</div>
+          <div class="room-title">
+            <span>1. Ruang Audit Lapangan</span>
+            <small>Index: C.100 & D.100</small>
+          </div>
+          <div class="room-characters">
+            <div class="mini-char char-auditor">👔 Senior Auditor (Vouching)</div>
+            <div class="mini-char char-auditor">📑 Tim Audit (Sampling 100 Faktur)</div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted);">
+            Pengujian substantif akun piutang usaha (Rp2,845 M) & verifikasi sampel deviasi harga/diskon.
+          </p>
+        </div>
+
+        <!-- Zona 2: Cashier & Lapping Investigation -->
+        <div class="room-zone" id="zone-cashier" onclick="selectZone('cashier')">
+          <div class="hotspot">2</div>
+          <div class="room-title">
+            <span>2. Meja Kasir & Investigasi</span>
+            <small>Index: E.100 (SA 240)</small>
+          </div>
+          <div class="room-characters">
+            <div class="mini-char char-auditor">🔍 Auditor Investigatif</div>
+            <div class="mini-char char-auditee">🧑‍💼 Kasir Auditee</div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted);">
+            Pembuktian skema gali lubang tutup lubang (lapping) cek Rp150 Jt & penerbitan memo kredit fiktif.
+          </p>
+        </div>
+
+        <!-- Zona 3: Closing Meeting / Boardroom -->
+        <div class="room-zone" id="zone-closing" onclick="selectZone('closing')">
+          <div class="hotspot">3</div>
+          <div class="room-title">
+            <span>3. Ruang Rapat Penutupan</span>
+            <small>Index: F.100 & F.200</small>
+          </div>
+          <div class="room-characters">
+            <div class="mini-char char-auditor">👨‍💼 Audit Partner & Senior</div>
+            <div class="mini-char char-auditee">👥 Direksi & Manajemen Klien</div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted);">
+            Pemaparan papan temuan Proposed AJE Rp400 Jt kepada direksi sebelum penerbitan opini audit.
+          </p>
+        </div>
+
+        <!-- Zona 4: Logistics & Warehouse Bay -->
+        <div class="room-zone" id="zone-logistics" onclick="selectZone('logistics')">
+          <div class="hotspot">4</div>
+          <div class="room-title">
+            <span>4. Gudang & Area Logistik</span>
+            <small>Index: D.200 (Cutoff)</small>
+          </div>
+          <div class="room-characters">
+            <div class="mini-char char-auditor">📋 Auditor (Inspeksi Fisik)</div>
+            <div class="mini-char char-auditee">👷 Staf Gudang & Forklift</div>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted);">
+            Pemeriksaan pisah batas (sales cutoff) nomor surat jalan Bill of Lading (BL-9104 & BL-9110).
+          </p>
+        </div>
+
+      </div>
+      <div style="margin-top: 12px; font-size: 11px; color: var(--text-muted);">
+        💡 Klik pada salah satu zona diorama di atas untuk membuka bukti pemeriksaan dan Kertas Kerja terkait.
+      </div>
+    </div>
+
+    <!-- Panel Inspektur Dokumen KKP -->
+    <div class="inspector-panel" id="inspectorContent">
+      <!-- Konten dinamis disuntikkan via JavaScript -->
+    </div>
+
+  </div>
+
+  <!-- Footer Alur Audit -->
+  <footer>
+    <div style="font-size: 12px; color: var(--text-muted);">
+      Alur Prosedur Audit Siklus Penjualan:
+    </div>
+    <div class="step-controls">
+      <button class="btn-step active" onclick="selectZone('fieldwork')">Langkah 1: Fieldwork & TOC</button>
+      <button class="btn-step" onclick="selectZone('cashier')">Langkah 2: Investigasi Lapping</button>
+      <button class="btn-step" onclick="selectZone('logistics')">Langkah 3: Uji Pisah Batas (Cutoff)</button>
+      <button class="btn-step" onclick="selectZone('closing')">Langkah 4: Closing Meeting & 4 AJE</button>
+    </div>
+  </footer>
+
+  <!-- Script Logika Interaktif -->
+  <script>
+    const auditData = {
+      fieldwork: {
+        title: "ZONA 1: RUANG KERJA AUDIT LAPANGAN",
+        index: "KKP Index C.100 (Lead Schedule) & D.100 (TOC/STOT Matrix)",
+        actor: "Auditor Senior & Tim Pemeriksa vs. Staf Akuntansi Klien",
+        desc: "Tim auditor menguji saldo awal piutang usaha per book sebesar Rp2.845.000.000 dan menjalankan pengujian atribut atas 100 sampel faktur penjualan (No. FJ-1001 s.d. FJ-9500).",
+        findings: [
+          "4 dari 6 atribut pengendalian internal gagal (SER > TER), menandakan Control Risk TINGGI.",
+          "Ditemukan deviasi otorisasi diskon sebesar 25% tanpa persetujuan manajer penjualan (Toko Makmur Sentosa).",
+          "Diperlukan perluasan pengujian substantif rinci saldo (Test of Details of Balances)."
+        ],
+        table: `
+          <table class="data-table">
+            <thead>
+              <tr><th>Atribut Uji (TOC)</th><th>Sampel (n)</th><th>Deviasi (d)</th><th>SER vs TER</th><th>Hasil Evaluasi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Occurrence (Vouching Faktur)</td><td>100</td><td>4</td><td>4,0% > 3,0%</td><td style="color:#f87171">GAGAL (CR Tinggi)</td></tr>
+              <tr><td>Completeness (Tracing BL ke Jurnal)</td><td>100</td><td>6</td><td>6,0% > 4,0%</td><td style="color:#f87171">GAGAL (CR Tinggi)</td></tr>
+              <tr><td>Accuracy (Verifikasi Price List)</td><td>100</td><td>5</td><td>5,0% > 4,0%</td><td style="color:#f87171">GAGAL (CR Tinggi)</td></tr>
+              <tr><td>Timing / Cutoff (Tanggal Kirim)</td><td>100</td><td>8</td><td>8,0% > 5,0%</td><td style="color:#f87171">GAGAL (CR Tinggi)</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      cashier: {
+        title: "ZONA 2: MEJA KASIR & AUDIT INVESTIGATIF",
+        index: "KKP Index E.100 (Cash Proof & Lapping Verification - SA 240)",
+        actor: "Auditor Investigatif vs. Kasir Penerimaan Pembayaran",
+        desc: "Pemeriksaan atas penolakan konfirmasi positif PT Bintang Terang mengungkapkan skema gali lubang tutup lubang (lapping) oleh kasir penerimaan.",
+        findings: [
+          "Cek pelunasan PT Cahaya Elektro Rp150 Jt tgl 10 Nov digelapkan pribadi oleh oknum kasir.",
+          "Transfer bank BCA dari PT Bintang Terang Rp150 Jt tgl 15 Des dialihkan kasir untuk menutup saldo PT Cahaya Elektro.",
+          "Memo Kredit KM-112 Rp85 Jt fiktif diterbitkan kepada PT Sentosa Makmur tanpa laporan penerimaan barang gudang.",
+          "Penghapusan piutang Toko Usaha Baru Rp45 Jt dilakukan tanpa tanda tangan Direktur Keuangan."
+        ],
+        table: `
+          <table class="data-table">
+            <thead>
+              <tr><th>Tanggal</th><th>Debitur</th><th>Metode Bayar</th><th>Nominal</th><th>Indikasi Fraud</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>10/11/2023</td><td>PT Cahaya Elektro</td><td>Cek Tunai No. CK-881</td><td>Rp150.000.000</td><td style="color:#f87171">Uang diambil pribadi (Shortage)</td></tr>
+              <tr><td>15/12/2023</td><td>PT Bintang Terang</td><td>Transfer Bank BCA</td><td>Rp150.000.000</td><td style="color:#f87171">Lapping: Dana menutup Cahaya</td></tr>
+              <tr><td>20/12/2023</td><td>PT Sentosa Makmur</td><td>Kredit Memo Retur</td><td>Rp85.000.000</td><td style="color:#f87171">Memo Kredit Fiktif (Tanpa Gudang)</td></tr>
+              <tr><td>15/11/2023</td><td>Toko Usaha Baru</td><td>Tunai ke Kolektor</td><td>Rp45.000.000</td><td style="color:#f87171">Dihapus Tanpa Otorisasi Direksi</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      closing: {
+        title: "ZONA 3: RUANG RAPAT PENUTUPAN (CLOSING MEETING)",
+        index: "KKP Index F.100 (Schedule of Proposed AJE) & F.200 (Finding Memo)",
+        actor: "Senior Audit Partner vs. Direksi PT Nusantara Mega Distribusi",
+        desc: "Partner audit memaparkan akumulasi temuan salah saji sebesar Rp400.000.000 yang melampaui batas Performance Materiality (TE Rp225.000.000). Manajemen diwajibkan melakukan penyesuaian sebelum opini diterbitkan.",
+        findings: [
+          "Auditor tetap menjaga independensi dan tidak mengubah pembukuan klien secara sepihak.",
+          "Draf opini audit ditahan sampai 4 usulan jurnal penyesuaian (AJE) disetujui dan dibukukan manajemen.",
+          "Rekomendasi pemisahan mutlak wewenang kasir dan implementasi dual authorization pada sistem ERP."
+        ],
+        table: `
+          <table class="data-table">
+            <thead>
+              <tr><th>No. AJE</th><th>Uraian Akun Penyesuaian</th><th>Debet (Rp)</th><th>Kredit (Rp)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>AJE 1</td><td>Piutang Usaha (PT Sentosa Makmur)<br>&nbsp;&nbsp;Retur & Pengurangan Penjualan</td><td>85.000.000<br>-</td><td>-<br>85.000.000</td></tr>
+              <tr><td>AJE 2</td><td>Piutang Lain-lain (Klaim Kasir)<br>&nbsp;&nbsp;Piutang Usaha (PT Bintang Terang)</td><td>150.000.000<br>-</td><td>-<br>150.000.000</td></tr>
+              <tr><td>AJE 3</td><td>Pendapatan Penjualan Grosir<br>&nbsp;&nbsp;Keuntungan Pelepasan Aset Tetap</td><td>120.000.000<br>-</td><td>-<br>120.000.000</td></tr>
+              <tr><td>AJE 4</td><td>Piutang Lain-lain (Tuntutan Kolektor)<br>&nbsp;&nbsp;Beban Kerugian Piutang Ragu-ragu</td><td>45.000.000<br>-</td><td>-<br>45.000.000</td></tr>
+              <tr style="font-weight:bold; background:#1e293b;"><td>TOTAL</td><td>KESEIMBANGAN USULAN AJE</td><td>400.000.000</td><td>400.000.000</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      logistics: {
+        title: "ZONA 4: GUDANG & PENGUJIAN PISAH BATAS (CUTOFF)",
+        index: "KKP Index D.200 (Sales Cutoff & Detailed Vouching Schedule)",
+        actor: "Auditor Lapangan vs. Supervisor Gudang & Logistik",
+        desc: "Auditor melakukan pengujian pisah batas (timing/cutoff) atas penyerahan fisik barang dagang dengan syarat FOB Shipping Point.",
+        findings: [
+          "Surat jalan BL-9104 (Rp118 Jt) tertanggal 27 Des 2023 belum dicatat ke faktur penjualan (Understatement).",
+          "Surat jalan BL-9110 (Rp84,5 Jt) penyerahan fisik 30 Des 2023 baru dibukukan tanggal 4 Januari 2024.",
+          "Faktur FJ-7890 (Rp120 Jt) merupakan pelepasan mesin angkut gudang bekas namun keliru dibukukan ke pendapatan dagang (AJE 3)."
+        ],
+        table: `
+          <table class="data-table">
+            <thead>
+              <tr><th>No. Dokumen</th><th>Jenis</th><th>Tgl Fisik vs Catat</th><th>Debitur</th><th>Nominal</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>BL-9104</td><td>Bill of Lading</td><td>27/12/23 vs Belum Dicatat</td><td>Toko Sumber Rejeki</td><td>Rp118.000.000</td></tr>
+              <tr><td>BL-9110</td><td>Bill of Lading</td><td>30/12/23 vs 04/01/2024</td><td>Perdana Audio Jaya</td><td>Rp84.500.000</td></tr>
+              <tr><td>FJ-7890</td><td>Faktur Jual</td><td>31/12/23 vs 31/12/2023</td><td>Mitra Bangun Sarana</td><td>Rp120.000.000</td></tr>
+            </tbody>
+          </table>
+        `
+      }
+    };
+
+    function selectZone(zoneKey) {
+      // Update kelas aktif pada zona diorama
+      document.querySelectorAll('.room-zone').forEach(el => el.classList.remove('active'));
+      document.getElementById('zone-' + zoneKey).classList.add('active');
+
+      // Update tombol footer
+      document.querySelectorAll('.btn-step').forEach(btn => btn.classList.remove('active'));
+      const mapping = { fieldwork: 0, cashier: 1, logistics: 2, closing: 3 };
+      document.querySelectorAll('.btn-step')[mapping[zoneKey]].classList.add('active');
+
+      // Render data KKP ke panel inspektur
+      const data = auditData[zoneKey];
+      const inspector = document.getElementById('inspectorContent');
+      
+      let findingsList = data.findings.map(f => `<li style="margin-bottom: 4px;">${f}</li>`).join('');
+
+      inspector.innerHTML = `
+        <h2>${data.title}</h2>
+        <div class="kkp-box">
+          <h3>Referensi Dokumen KKP</h3>
+          <p><strong>Index:</strong> ${data.index}</p>
+          <p><strong>Pihak Terlibat:</strong> ${data.actor}</p>
+          <p style="margin-top: 6px;">${data.desc}</p>
+        </div>
+
+        <div class="kkp-box">
+          <h3>Temuan Signifikan (Audit Findings)</h3>
+          <ul style="padding-left: 18px; color: #fca5a5;">
+            ${findingsList}
+          </ul>
+        </div>
+
+        <div class="kkp-box">
+          <h3>Kertas Kerja & Rekonsiliasi Terkait</h3>
+          ${data.table}
+        </div>
+      `;
+    }
+
+    // Inisialisasi tampilan awal pada Zona Fieldwork
+    selectZone('fieldwork');
+  </script>
+</body>
+</html>

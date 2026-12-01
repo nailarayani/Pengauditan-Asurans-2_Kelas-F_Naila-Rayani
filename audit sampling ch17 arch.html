@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Audit Sampling - Chapter 17</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --primary: #38bdf8;
+      --secondary: #818cf8;
+      --accent: #34d399;
+      --warning: #fbbf24;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+    
+    header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 22px; color: var(--text-main); }
+    header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .phase-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+    }
+    .phase-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .badge-p1 { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-p2 { background: rgba(129, 140, 248, 0.15); color: var(--secondary); border: 1px solid var(--secondary); }
+    .badge-p3 { background: rgba(52, 211, 153, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+
+    .phase-card h2 { font-size: 16px; margin-bottom: 12px; color: #fff; }
+
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .step-item {
+      background: rgba(15, 23, 42, 0.6);
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 4px 4px 0;
+      font-size: 13px;
+    }
+    .step-item strong { color: var(--text-main); display: block; }
+    .step-item span { color: var(--text-muted); font-size: 12px; }
+
+    .phase-card:nth-child(2) .step-item { border-left-color: var(--secondary); }
+    .phase-card:nth-child(3) .step-item { border-left-color: var(--accent); }
+
+    .comparison-band {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .comparison-band h3 { font-size: 16px; margin-bottom: 12px; color: var(--warning); }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .comp-box {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px dashed var(--card-border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .comp-box h4 { font-size: 14px; margin-bottom: 6px; color: var(--primary); }
+    .comp-box p { font-size: 12px; color: var(--text-muted); }
+
+    @media (max-width: 768px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Arsitektur Sistem: Audit Sampling for Tests of Details of Balances</h1>
+      <p>Modul Alur Kerja Substantif Pengujian Saldo Akun (Buku Arens dkk., Chapter 17)</p>
+    </header>
+
+    <div class="pipeline-grid">
+      <!-- Fase 1 -->
+      <div class="phase-card">
+        <span class="phase-badge badge-p1">Fase I: Perencanaan</span>
+        <h2>1. Rancang Rencana Sampling</h2>
+        <ul class="step-list">
+          <li class="step-item">
+            <strong>1. Nyatakan Tujuan Audit</strong>
+            <span>Verifikasi kewajaran saldo piutang/persediaan</span>
+          </li>
+          <li class="step-item">
+            <strong>2. Tentukan Definisi Salah Saji</strong>
+            <span>Penyimpangan moneter pada item sampel</span>
+          </li>
+          <li class="step-item">
+            <strong>3–4. Populasi & Unit Sampling</strong>
+            <span>Daftar saldo akun individual / unit $1</span>
+          </li>
+          <li class="step-item">
+            <strong>5–6. Tolerable Misstatement & ARIA</strong>
+            <span>Alokasi materialitas & risiko salah terima</span>
+          </li>
+          <li class="step-item">
+            <strong>7–9. Estimasi & Ukuran Sampel</strong>
+            <span>Kalkulasi ukuran sampel awal n</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fase 2 -->
+      <div class="phase-card">
+        <span class="phase-badge badge-p2">Fase II: Pelaksanaan</span>
+        <h2>2. Pemilihan & Pengujian</h2>
+        <ul class="step-list">
+          <li class="step-item">
+            <strong>10. Pemilihan Sampel</strong>
+            <span>Metode acak, sistematis, atau PPS</span>
+          </li>
+          <li class="step-item">
+            <strong>11. Pelaksanaan Prosedur Audit</strong>
+            <span>Konfirmasi saldo & prosedur alternatif</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Fase 3 -->
+      <div class="phase-card">
+        <span class="phase-badge badge-p3">Fase III: Evaluasi</span>
+        <h2>3. Evaluasi Hasil Pengujian</h2>
+        <ul class="step-list">
+          <li class="step-item">
+            <strong>12. Generalisasi ke Populasi</strong>
+            <span>Perhitungan Point Estimate & Sampling Risk</span>
+          </li>
+          <li class="step-item">
+            <strong>13. Analisis Sifat Salah Saji</strong>
+            <span>Identifikasi kesalahan klerikal vs sistemik</span>
+          </li>
+          <li class="step-item">
+            <strong>14. Kesimpulan Keberterimaan</strong>
+            <span>Terima populasi atau minta penyesuaian/perluas sampel</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Metodologi Khusus -->
+    <div class="comparison-band">
+      <h3>Metodologi Statistik Utama (Chapter 17)</h3>
+      <div class="comparison-grid">
+        <div class="comp-box">
+          <h4>Monetary Unit Sampling (MUS)</h4>
+          <p>Setiap satuan mata uang ($1) menjadi unit sampling. Memberikan stratifikasi otomatis di mana item bernilai besar otomatis terpilih. Menghasilkan Upper Misstatement Bound.</p>
+        </div>
+        <div class="comp-box">
+          <h4>Classical Variables Sampling</h4>
+          <p>Berdasarkan kurva distribusi normal. Terdiri dari Difference Estimation, Ratio Estimation, dan Mean-per-Unit (MPU) untuk mengestimasi rentang nilai auditan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

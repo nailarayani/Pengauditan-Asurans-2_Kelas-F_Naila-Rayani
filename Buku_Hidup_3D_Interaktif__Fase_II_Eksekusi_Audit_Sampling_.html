@@ -1,0 +1,3104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="charter">
+  <title>The Living Book 3D — Audit Sampling Fase II (Arens Ed. 18, Bab 17)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter Style Tokens */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      --data-1: #14213d;
+      --data-2: #8a6a35;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      --font-headline: 'Libre Caslon Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      --brass-rule: 2px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #2d5a4a;
+      --positive-bg: #e7f0ec;
+      --warning: #8a6a35;
+      --warning-bg: #f5edd9;
+      --error-bg: #f7e6e6;
+      --focus: #14213d;
+
+      /* Book physical shading tokens */
+      --desk-surface: #e8e1d0;
+      --cover-edge: #0d1629;
+      --spine-shadow-deep: color-mix(in srgb, var(--primary) 22%, transparent);
+      --spine-shadow-soft: color-mix(in srgb, var(--on-surface) 9%, transparent);
+      --page-edge-stack: #dfd6c1;
+      --brass-light-on-navy: color-mix(in srgb, var(--outline) 78%, var(--on-primary));
+      --lede-on-navy: color-mix(in srgb, var(--on-primary) 80%, var(--primary));
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.05rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 0.98rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--desk-surface);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Title Band (Charter Treatment 1 & 2) */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-bottom: 3px solid var(--outline);
+      padding: var(--space-lg) var(--space-xl);
+    }
+    .title-band-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md) var(--space-lg);
+    }
+    .title-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brass-light-on-navy);
+      margin-bottom: var(--space-xs);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--on-primary);
+    }
+    .title-band h1 em {
+      font-style: italic;
+      color: var(--brass-light-on-navy);
+    }
+    .title-band .lede {
+      font-size: 0.9375rem;
+      color: var(--lede-on-navy);
+      margin: var(--space-xs) 0 0;
+      max-width: 68ch;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: 1px solid var(--brass-light-on-navy);
+      background: transparent;
+      color: var(--on-primary);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-header:hover {
+      background: color-mix(in srgb, var(--on-primary) 12%, transparent);
+    }
+    .btn-header.active {
+      background: var(--outline);
+      color: var(--primary);
+      border-color: var(--outline);
+      font-weight: 600;
+    }
+    .btn-header.danger-armed {
+      background: var(--error);
+      border-color: var(--on-error);
+      color: var(--on-error);
+    }
+
+    /* Mobile Page Switcher Bar */
+    .mobile-book-nav {
+      display: none;
+      max-width: 1460px;
+      margin: var(--space-md) auto 0;
+      padding: 0 var(--space-md);
+      gap: var(--space-sm);
+    }
+    .mobile-tab-btn {
+      flex: 1;
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--outline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border-radius: var(--rounded);
+    }
+    .mobile-tab-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* 3D Open Physical Book Stage */
+    .book-viewport {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-xl);
+      perspective: 2400px;
+    }
+    .book-desk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .desk-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stamp-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border: 1px solid var(--outline);
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+      padding: 0.15rem 0.5rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+    }
+    .tilt-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .tilt-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      margin-right: var(--space-xs);
+    }
+    .tilt-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .tilt-btn:hover { background: var(--surface-container); }
+    .tilt-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Hardcover Binding Wrapper */
+    .book-cover {
+      position: relative;
+      background: var(--primary);
+      border: 2px solid var(--cover-edge);
+      padding: 10px 14px 14px;
+      border-radius: var(--rounded);
+      box-shadow:
+        0 24px 46px var(--spine-shadow-deep),
+        0 6px 14px var(--spine-shadow-soft);
+      transform-style: preserve-3d;
+      transition: transform var(--dur-long) var(--ease-out);
+    }
+    .book-cover.tilt-gentle {
+      transform: rotateX(4.5deg) rotateY(-1.2deg);
+    }
+    .book-cover.tilt-dramatic {
+      transform: rotateX(9deg) rotateY(-2.5deg);
+    }
+    .book-cover.tilt-flat {
+      transform: rotateX(0deg) rotateY(0deg);
+    }
+
+    /* Brass corner mounts on physical book cover */
+    .brass-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--outline);
+      pointer-events: none;
+    }
+    .brass-corner.tl { top: 3px; left: 3px; border-right: none; border-bottom: none; }
+    .brass-corner.tr { top: 3px; right: 3px; border-left: none; border-bottom: none; }
+    .brass-corner.bl { bottom: 3px; left: 3px; border-right: none; border-top: none; }
+    .brass-corner.br { bottom: 3px; right: 3px; border-left: none; border-top: none; }
+
+    /* Silk Bookmark Ribbon */
+    .bookmark-ribbon {
+      position: absolute;
+      top: -6px;
+      left: 48.2%;
+      width: 22px;
+      height: 54px;
+      background: var(--error);
+      border-left: 1px solid var(--outline);
+      border-right: 1px solid var(--outline);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Two-Page Spread Grid */
+    .book-spread {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) 22px minmax(0, 1.14fr);
+      background: var(--page-edge-stack);
+      border: 1px solid var(--outline);
+      box-shadow:
+        -6px 0 0 var(--page-edge-stack),
+        6px 0 0 var(--page-edge-stack);
+    }
+    .book-spread * { min-width: 0; }
+
+    .book-page {
+      background: var(--background);
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      position: relative;
+    }
+    .book-page-left {
+      background: linear-gradient(
+        to right,
+        var(--background) 88%,
+        color-mix(in srgb, var(--surface-container-high) 70%, var(--background)) 97%,
+        color-mix(in srgb, var(--on-surface) 11%, var(--background)) 100%
+      );
+      border-right: 1px solid var(--outline-variant);
+    }
+    .book-page-right {
+      background: linear-gradient(
+        to left,
+        var(--background) 90%,
+        color-mix(in srgb, var(--surface-container-high) 65%, var(--background)) 97%,
+        color-mix(in srgb, var(--on-surface) 11%, var(--background)) 100%
+      );
+      border-left: 1px solid var(--outline-variant);
+    }
+
+    /* Center Spine Gutter */
+    .book-gutter {
+      background: linear-gradient(
+        to right,
+        color-mix(in srgb, var(--on-surface) 18%, var(--surface-container-high)),
+        var(--surface-container-low) 46%,
+        color-mix(in srgb, var(--on-surface) 24%, var(--surface-container)) 52%,
+        var(--surface-container-low) 58%,
+        color-mix(in srgb, var(--on-surface) 16%, var(--surface-container-high))
+      );
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-lg) 0;
+    }
+    .gutter-stitch {
+      width: 2px;
+      height: 18px;
+      background: var(--outline);
+      opacity: 0.65;
+    }
+
+    /* Page Running Header & Footer */
+    .page-folio {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .folio-num {
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    /* Section Headings (Charter Treatment 5) */
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .section-head .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Telemetry Strip (Audit Steps 1-14) */
+    .phase-rail {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .phase-block {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .phase-block.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-top: 2px solid var(--outline);
+    }
+    .phase-block-title {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .phase-block.active .phase-block-title {
+      color: var(--primary);
+    }
+    .phase-block-sub {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+      display: block;
+    }
+    .figure-delta {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-top: 2px;
+      display: block;
+    }
+    .figure-delta.positive { color: var(--positive); }
+    .figure-delta.error { color: var(--error); }
+
+    /* Case Switcher & Narrative Prose */
+    .case-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .case-tab {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .case-tab:hover { background: var(--surface-container-high); }
+    .case-tab.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .narrative-prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .narrative-prose p {
+      margin: 0 0 var(--space-sm);
+    }
+    .case-fact-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0;
+    }
+    .case-fact-item strong {
+      display: block;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+    .case-fact-item span {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Predict-then-Reveal Interactive Paper Flaps */
+    .flap-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .predict-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      perspective: 1100px;
+    }
+    .predict-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .predict-badge {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .predict-question {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.38;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .predict-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .predict-opt-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.825rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .predict-opt-btn:hover { background: var(--surface-container); }
+    .predict-opt-btn.chosen {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+      font-weight: 600;
+    }
+
+    /* Interactive 3D Paper Flap */
+    .flap-door-wrap {
+      position: relative;
+      border: 1px dashed var(--outline);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .flap-trigger {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      color: var(--primary);
+      border: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transform-origin: top center;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-short) var(--ease-in-out);
+    }
+    .flap-trigger:hover {
+      background: var(--surface-container-high);
+    }
+    .flap-trigger[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .flap-trigger .flap-icon {
+      transition: transform var(--dur-short) var(--ease-in-out);
+      flex-shrink: 0;
+    }
+    .flap-trigger[aria-expanded="true"] .flap-icon {
+      transform: rotate(180deg);
+    }
+    .flap-reveal {
+      display: none;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      transform-origin: top center;
+      animation: flapOpen var(--dur-short) var(--ease-out);
+    }
+    .flap-reveal.open {
+      display: block;
+    }
+    .flap-verdict {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      margin-bottom: var(--space-xs);
+      border-radius: var(--rounded);
+      font-weight: 600;
+    }
+    .flap-verdict.match { background: var(--positive-bg); color: var(--positive); }
+    .flap-verdict.mismatch { background: var(--warning-bg); color: var(--tertiary); }
+    .flap-verdict.neutral { background: var(--primary-container); color: var(--primary); }
+
+    @keyframes flapOpen {
+      from { opacity: 0; transform: rotateX(-16deg) translateY(-6px); }
+      to { opacity: 1; transform: rotateX(0deg) translateY(0); }
+    }
+
+    /* RIGHT PAGE: 3D Engine + Simulators */
+    .three-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: var(--brass-rule);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .three-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--hairline);
+    }
+    .three-mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .btn-mini {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-mini:hover { background: var(--surface-container-high); }
+    .btn-mini.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .three-stage-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      height: 320px;
+      background: radial-gradient(circle at 50% 35%, var(--surface-container-low), var(--surface-container));
+    }
+    #three-stage {
+      width: 100%;
+      height: 100%;
+      min-height: 310px;
+      display: block;
+      cursor: grab;
+    }
+    #three-stage:active { cursor: grabbing; }
+    .three-hud {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+    .hud-pill {
+      background: color-mix(in srgb, var(--surface-container-low) 92%, transparent);
+      border: 1px solid var(--outline);
+      padding: 3px 8px;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--primary);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+    .three-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: var(--hairline);
+      font-size: 0.76rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+    .swatch.navy { background: var(--data-1); }
+    .swatch.brass { background: var(--outline); }
+    .swatch.green { background: var(--data-3); }
+    .swatch.claret { background: var(--error); }
+
+    /* Sampling Method Controls (Langkah 10) */
+    .method-selector {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .method-card-btn {
+      min-height: 44px;
+      padding: var(--space-sm);
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .method-card-btn:hover { background: var(--surface-container); }
+    .method-card-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: inset 0 -3px 0 var(--outline);
+    }
+    .method-card-btn strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .method-card-btn span {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .control-field label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    input[type="number"], input[type="text"], select {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    select { padding-right: 28px; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .btn-primary {
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+    }
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background: var(--primary-container); }
+
+    /* Confirmation Simulator (Langkah 11) */
+    .conf-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .conf-type-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    table.audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.825rem;
+    }
+    table.audit-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--brass-rule);
+      white-space: nowrap;
+    }
+    table.audit-table thead th.num,
+    table.audit-table tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    table.audit-table tbody td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    table.audit-table tbody tr:hover {
+      background: var(--primary-container);
+    }
+    table.audit-table tbody tr.selected-row {
+      background: var(--primary-container);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+    .status-chip.pending { color: var(--on-surface-variant); background: var(--background); }
+    .status-chip.agreed { color: var(--positive); background: var(--positive-bg); }
+    .status-chip.nonresp { color: var(--tertiary); background: var(--warning-bg); }
+    .status-chip.disputed { color: var(--error); background: var(--error-bg); }
+    .status-chip.timing { color: var(--primary); background: var(--primary-container); }
+
+    /* Alternative Procedures & Resolution Inspector */
+    .inspector-box {
+      margin-top: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-sm);
+    }
+    .inspector-head h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .alt-proc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .alt-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .alt-btn:hover { background: var(--surface-container); border-color: var(--primary); }
+    .alt-btn.done { background: var(--positive-bg); border-color: var(--positive); color: var(--positive); }
+
+    /* Real-Time Misstatement Logger & Live Evaluation */
+    .manual-log-form {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr 1fr auto;
+      gap: var(--space-xs);
+      align-items: end;
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-sm);
+    }
+    .eval-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .verdict-banner {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid currentColor;
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .verdict-banner.accept {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .verdict-banner.reject {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .source-footer {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-xl);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .book-spread {
+        grid-template-columns: 1fr;
+        box-shadow: none;
+      }
+      .book-gutter, .bookmark-ribbon { display: none; }
+      .book-page-left, .book-page-right {
+        border: none;
+        background: var(--background);
+      }
+      .mobile-book-nav { display: flex; }
+      .book-page.mobile-hidden { display: none; }
+      .book-cover.tilt-gentle, .book-cover.tilt-dramatic { transform: none; }
+    }
+
+    @media (max-width: 640px) {
+      .title-band { padding: var(--space-md); }
+      .book-viewport { padding: var(--space-sm); }
+      .book-cover { padding: 6px; }
+      .book-page { padding: var(--space-md); }
+      .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .controls-grid, .method-selector, .predict-options, .alt-proc-grid, .eval-summary-grid, .case-fact-strip {
+        grid-template-columns: 1fr;
+      }
+      .manual-log-form { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="title-band">
+    <div class="title-band-inner">
+      <div>
+        <div class="title-kicker">Arens, Elder, &amp; Beasley (Ed. 18) &middot; Bab 17: Audit Sampling Pengujian Terinci atas Saldo</div>
+        <h1>The Living Book 3D: <em>Fase II</em> Pemilihan Sampel &amp; Pelaksanaan Prosedur</h1>
+        <p class="lede">Meja kerja buku hidup dua halaman untuk mempraktikkan Langkah 10 (pemilihan sampel Non-statistik, MUS/PPS, dan Variables) serta Langkah 11 (konfirmasi positif, non-respons, prosedur alternatif, dan pencatatan salah saji waktu nyata).</p>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="btn-header" id="btn-export-csv" onclick="exportWorkpaperCSV()">
+          <i data-lucide="download" width="16" height="16"></i>
+          <span>Ekspor Kertas Kerja</span>
+        </button>
+        <button type="button" class="btn-header" id="btn-reset-app" onclick="handleResetApp(this)">
+          <i data-lucide="rotate-ccw" width="16" height="16"></i>
+          <span>Atur Ulang Sesi</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-book-nav" aria-label="Navigasi halaman buku">
+    <button type="button" class="mobile-tab-btn active" id="tab-left-page" onclick="switchMobilePage('left')">Halaman Kiri: Kasus &amp; Flap</button>
+    <button type="button" class="mobile-tab-btn" id="tab-right-page" onclick="switchMobilePage('right')">Halaman Kanan: Simulator 3D</button>
+  </nav>
+
+  <main class="book-viewport">
+    <div class="book-desk-bar">
+      <div class="desk-status">
+        <span class="stamp-tag">Kertas Kerja Klien: AR-2023</span>
+        <span id="status-save-indicator">Sesi tersinkronisasi otomatis</span>
+      </div>
+      <div class="tilt-controls" role="group" aria-label="Sudut Perspektif Buku 3D">
+        <span class="tilt-label">Perspektif Meja 3D:</span>
+        <button type="button" class="tilt-btn" id="tilt-flat" onclick="setBookTilt('flat')">0° Datar</button>
+        <button type="button" class="tilt-btn active" id="tilt-gentle" onclick="setBookTilt('gentle')">5° Alami</button>
+        <button type="button" class="tilt-btn" id="tilt-dramatic" onclick="setBookTilt('dramatic')">9° Spasial</button>
+      </div>
+    </div>
+
+    <div class="book-cover tilt-gentle" id="book-cover">
+      <div class="brass-corner tl" aria-hidden="true"></div>
+      <div class="brass-corner tr" aria-hidden="true"></div>
+      <div class="brass-corner bl" aria-hidden="true"></div>
+      <div class="brass-corner br" aria-hidden="true"></div>
+      <div class="bookmark-ribbon" aria-hidden="true"></div>
+
+      <div class="book-spread">
+
+        <!-- HALAMAN KIRI: NARASI KASUS, PREDIKSI FLAP, TELEMETRI -->
+        <section class="book-page book-page-left" id="page-left" aria-label="Halaman Kiri: Narasi Kasus Audit dan Analisis Kognitif">
+          <div class="page-folio">
+            <span>Bagian IV &middot; Pengujian Terinci atas Saldo</span>
+            <span class="folio-num">Hal. 614</span>
+          </div>
+
+          <!-- 1. Telemetri Langkah Audit -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Telemetri Progres Audit Sampling (14 Langkah)</span>
+              <h2>Posisi Eksekusi: Fase II (Langkah 10 &amp; 11)</h2>
+            </div>
+
+            <div class="phase-rail">
+              <div class="phase-block">
+                <div class="phase-block-title">Fase I &middot; Langkah 1–9</div>
+                <div class="phase-block-sub">Perencanaan &amp; TM</div>
+              </div>
+              <div class="phase-block active">
+                <div class="phase-block-title">Fase II &middot; Langkah 10–11</div>
+                <div class="phase-block-sub">Pilih &amp; Eksekusi</div>
+              </div>
+              <div class="phase-block">
+                <div class="phase-block-title">Fase III &middot; Langkah 12–14</div>
+                <div class="phase-block-sub">Proyeksi &amp; Putusan</div>
+              </div>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="figure-card">
+                <span class="figure-label">Populasi Buku</span>
+                <span class="figure-value" id="tel-pop-value">$207.295</span>
+                <span class="figure-delta" id="tel-pop-units">40 akun piutang</span>
+              </div>
+              <div class="figure-card">
+                <span class="figure-label">Sampel Terpilih</span>
+                <span class="figure-value" id="tel-sample-count">0 akun</span>
+                <span class="figure-delta" id="tel-sample-dollars">$0 diaudit</span>
+              </div>
+              <div class="figure-card">
+                <span class="figure-label">Konfirmasi Tuntas</span>
+                <span class="figure-value" id="tel-conf-done">0 / 0</span>
+                <span class="figure-delta" id="tel-nonresp-left">0 non-respons</span>
+              </div>
+              <div class="figure-card">
+                <span class="figure-label">Flap Kognitif</span>
+                <span class="figure-value" id="tel-flaps-done">0 / 3</span>
+                <span class="figure-delta" id="tel-flaps-score">Tebak &amp; Buktikan</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Narasi Kasus Audit -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Studi Kasus Terpadu &middot; Piutang Usaha</span>
+              <h2>Konteks Penugasan Klien</h2>
+            </div>
+
+            <div class="case-tabs" role="tablist" aria-label="Pilih narasi kasus klien">
+              <button type="button" class="case-tab active" id="case-btn-hillsburg" onclick="selectCaseStudy('hillsburg')">Hillsburg Hardware Co.</button>
+              <button type="button" class="case-tab" id="case-btn-pinnacle" onclick="selectCaseStudy('pinnacle')">Pinnacle &amp; Remington Supply</button>
+            </div>
+
+            <div id="case-narrative-body" class="narrative-prose"></div>
+          </div>
+
+          <!-- 3. Kotak Kognitif Tebak lalu Buktikan -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Latihan Kognitif &middot; Tebak Lalu Buktikan (Predict-then-Reveal)</span>
+              <h2>Buka Flap Kertas untuk Menguji Intuisi Audit</h2>
+            </div>
+
+            <div class="flap-stack" id="flap-container"></div>
+          </div>
+        </section>
+
+        <!-- LIPATAN TENGAH BUKU -->
+        <div class="book-gutter" aria-hidden="true">
+          <span class="gutter-stitch"></span>
+          <span class="gutter-stitch"></span>
+          <span class="gutter-stitch"></span>
+          <span class="gutter-stitch"></span>
+          <span class="gutter-stitch"></span>
+        </div>
+
+        <!-- HALAMAN KANAN: SIMULATOR 3D, METODE SAMPLING, KONFIRMASI, LOG REAL-TIME -->
+        <section class="book-page book-page-right" id="page-right" aria-label="Halaman Kanan: Engine Visual 3D dan Simulator Prosedur Audit">
+          <div class="page-folio">
+            <span>Laboratorium Praktik &middot; Langkah 10 &amp; 11</span>
+            <span class="folio-num">Hal. 615</span>
+          </div>
+
+          <!-- A. Engine Visualisasi Spasial 3D -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Engine Visualisasi Spasial WebGL 3D</span>
+              <h2>Model Spasial Populasi, Interval PPS &amp; Arus Konfirmasi</h2>
+            </div>
+
+            <div class="three-panel">
+              <div class="three-toolbar">
+                <div class="three-mode-group">
+                  <button type="button" class="btn-mini active" id="viz-mode-sampling" onclick="setThreeMode('sampling')">
+                    <i data-lucide="boxes" width="14" height="14"></i>
+                    <span>Spasial Sampling 3D</span>
+                  </button>
+                  <button type="button" class="btn-mini" id="viz-mode-confirmation" onclick="setThreeMode('confirmation')">
+                    <i data-lucide="mail-check" width="14" height="14"></i>
+                    <span>Alur Konfirmasi 3D</span>
+                  </button>
+                </div>
+                <div class="three-mode-group">
+                  <button type="button" class="btn-mini" onclick="setThreeCamera('iso')">Isometrik</button>
+                  <button type="button" class="btn-mini" onclick="setThreeCamera('top')">Tampak Atas</button>
+                  <button type="button" class="btn-mini" onclick="setThreeCamera('front')">Sisi Strata</button>
+                </div>
+              </div>
+
+              <div class="three-stage-wrap">
+                <canvas id="three-stage" aria-label="Visualisasi 3D populasi piutang dan sampel audit"></canvas>
+                <div class="three-hud">
+                  <span class="hud-pill" id="hud-method">Metode: Non-Statistik (Stratifikasi)</span>
+                  <span class="hud-pill" id="hud-metric">Strata: 3 &middot; n = 19</span>
+                  <span class="hud-pill" id="hud-tm">TM: $40.000 &middot; ARIA: 10%</span>
+                </div>
+              </div>
+
+              <div class="three-legend">
+                <div class="legend-items">
+                  <span class="legend-item"><span class="swatch navy"></span> Populasi / Tercatat</span>
+                  <span class="legend-item"><span class="swatch brass"></span> Terpilih / Interval PPS</span>
+                  <span class="legend-item"><span class="swatch green"></span> Terkonfirmasi Cocok</span>
+                  <span class="legend-item"><span class="swatch claret"></span> Salah Saji / Non-Respons</span>
+                </div>
+                <span>Seret untuk memutar 3D &middot; Gulir untuk zoom</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- B. Langkah 10: Pemilih Metode Sampling -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Langkah 10 &middot; Memilih Sampel dari Populasi $207.295</span>
+              <h2>Pemilih Metode Sampling &amp; Parameter Risiko</h2>
+            </div>
+
+            <div class="method-selector" role="radiogroup" aria-label="Metode audit sampling">
+              <button type="button" class="method-card-btn active" id="method-nonstat" onclick="selectSamplingMethod('nonstat')">
+                <strong>Non-Statistik (Stratifikasi)</strong>
+                <span>3 strata nilai tercatat &middot; Tabel 17-1</span>
+              </button>
+              <button type="button" class="method-card-btn" id="method-mus" onclick="selectSamplingMethod('mus')">
+                <strong>MUS / PPS Interval</strong>
+                <span>Unit = $1 &middot; Interval sistematis</span>
+              </button>
+              <button type="button" class="method-card-btn" id="method-variables" onclick="selectSamplingMethod('variables')">
+                <strong>Variables (Difference Est.)</strong>
+                <span>Selisih rata-rata &amp; batas presisi</span>
+              </button>
+            </div>
+
+            <div class="controls-grid">
+              <div class="control-field">
+                <label for="slider-tm">Salah Saji Dapat Ditoleransi (TM, $)</label>
+                <div class="dual-input-row">
+                  <input type="range" id="slider-tm" min="15000" max="265000" step="1000" value="40000" oninput="syncTmFromSlider(this.value)">
+                  <input type="number" id="input-tm" min="15000" max="265000" step="1000" value="40000" oninput="syncTmFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label for="slider-n">Ukuran Sampel Target (n akun / unit)</label>
+                <div class="dual-input-row">
+                  <input type="range" id="slider-n" min="8" max="32" step="1" value="19" oninput="syncSampleSizeFromSlider(this.value)">
+                  <input type="number" id="input-n" min="8" max="32" step="1" value="19" oninput="syncSampleSizeFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label for="select-aria">Risiko Penerimaan Salah (ARIA)</label>
+                <select id="select-aria" onchange="updateAria(this.value)">
+                  <option value="5">5% (Keyakinan 95% &middot; CF 3,00)</option>
+                  <option value="10" selected>10% (Keyakinan 90% &middot; CF 2,31)</option>
+                  <option value="14">14% (Keyakinan 86% &middot; CF 2,00)</option>
+                </select>
+              </div>
+
+              <div class="control-field">
+                <label for="input-pps-start">Titik Awal Acak PPS / Seed ($)</label>
+                <div class="dual-input-row">
+                  <input type="range" id="slider-seed" min="1" max="15000" step="25" value="1857" oninput="syncSeedFromSlider(this.value)">
+                  <input type="number" id="input-pps-start" min="1" max="15000" step="1" value="1857" oninput="syncSeedFromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <div style="font-family: var(--font-label); font-size: 0.78rem; color: var(--on-surface-variant);" id="sampling-formula-readout">
+                Interval / Formula akan dihitung saat sampel dipilih.
+              </div>
+              <button type="button" class="btn-primary" onclick="runSampleSelection()">
+                <i data-lucide="shuffle" width="16" height="16"></i>
+                <span>Pilih Sampel (Langkah 10)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- C. Langkah 11: Simulator Konfirmasi Piutang & Prosedur Alternatif -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Langkah 11 &middot; Melaksanakan Prosedur Audit pada Sampel Terpilih</span>
+              <h2>Simulator Konfirmasi Piutang &amp; Prosedur Alternatif</h2>
+            </div>
+
+            <div class="conf-controls-bar">
+              <div class="conf-type-row">
+                <div class="control-field">
+                  <label for="select-conf-type">Bentuk Konfirmasi</label>
+                  <select id="select-conf-type" onchange="setConfirmationForm(this.value)">
+                    <option value="positif" selected>Konfirmasi Positif Standar</option>
+                    <option value="blank">Konfirmasi Positif Kosong (Blank)</option>
+                    <option value="faktur">Konfirmasi Faktur Individual</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-primary" onclick="dispatchConfirmations()">
+                  <i data-lucide="send" width="15" height="15"></i>
+                  <span>Kirim Konfirmasi Gelombang 1</span>
+                </button>
+              </div>
+              <button type="button" class="btn-secondary" id="btn-second-req" onclick="sendSecondRequest()">
+                <i data-lucide="repeat" width="15" height="15"></i>
+                <span>Kirim Permintaan Ke-2</span>
+              </button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Akun</th>
+                    <th>Pelanggan</th>
+                    <th>Stratum / PPS</th>
+                    <th class="num">Tercatat</th>
+                    <th>Status Konfirmasi</th>
+                    <th>Aksi Audit</th>
+                  </tr>
+                </thead>
+                <tbody id="sample-table-body"></tbody>
+              </table>
+            </div>
+
+            <!-- Panel Inspeksi Non-Respons & Perbedaan Konfirmasi -->
+            <div class="inspector-box" id="inspector-panel">
+              <div class="inspector-head">
+                <h3 id="inspector-title">Pilih baris sampel di atas untuk menguji bukti</h3>
+                <span class="stamp-tag" id="inspector-tag">Menunggu Seleksi</span>
+              </div>
+              <div id="inspector-content" style="font-size: 0.86rem; color: var(--on-surface-variant);">
+                Klik tombol <strong>Kirim Konfirmasi Gelombang 1</strong> untuk menerima balasan debitur, mendeteksi perbedaan pisah batas / waktu, serta menangani non-respons dengan prosedur audit alternatif.
+              </div>
+            </div>
+          </div>
+
+          <!-- D. Pencatatan Temuan Salah Saji Real-Time & Evaluasi -->
+          <div>
+            <div class="section-head">
+              <span class="kicker">Pencatatan Real-Time &amp; Jembatan Evaluasi (Langkah 12)</span>
+              <h2>Log Temuan Salah Saji Sampel &amp; Proyeksi Populasi</h2>
+            </div>
+
+            <form class="manual-log-form" onsubmit="addManualFinding(event)">
+              <div class="control-field">
+                <label for="manual-account">Pelanggan / Referensi</label>
+                <input type="text" id="manual-account" placeholder="Mis. Faktur #144927 Remington" required>
+              </div>
+              <div class="control-field">
+                <label for="manual-book">Tercatat ($)</label>
+                <input type="number" id="manual-book" min="1" step="1" value="10000" required>
+              </div>
+              <div class="control-field">
+                <label for="manual-audit">Nilai Audit ($)</label>
+                <input type="number" id="manual-audit" min="0" step="1" value="8500" required>
+              </div>
+              <div class="control-field">
+                <label for="manual-cause">Klasifikasi</label>
+                <select id="manual-cause">
+                  <option value="salah_saji">Salah Saji Faktual</option>
+                  <option value="cutoff">Salah Saji Pisah Batas</option>
+                  <option value="timing">Perbedaan Waktu ($0)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn-primary">Catat</button>
+            </form>
+
+            <div class="table-scroll">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Akun / Ref</th>
+                    <th>Jenis Temuan</th>
+                    <th class="num">Tercatat</th>
+                    <th class="num">Nilai Audit</th>
+                    <th class="num">Salah Saji</th>
+                    <th class="num">Proyeksi</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="findings-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="eval-summary-grid">
+              <div class="figure-card">
+                <span class="figure-label">Total Salah Saji Aktual</span>
+                <span class="figure-value" id="eval-factual">$0</span>
+                <span class="figure-delta" id="eval-count">0 temuan aktif</span>
+              </div>
+              <div class="figure-card">
+                <span class="figure-label">Proyeksi / Point Estimate</span>
+                <span class="figure-value" id="eval-projected">$0</span>
+                <span class="figure-delta" id="eval-method-note">Metode aktif</span>
+              </div>
+              <div class="figure-card">
+                <span class="figure-label">Batas Atas / Presisi Risiko</span>
+                <span class="figure-value" id="eval-upper-bound">$0</span>
+                <span class="figure-delta" id="eval-tm-compare">vs TM $40.000</span>
+              </div>
+            </div>
+
+            <div class="verdict-banner accept" id="eval-verdict-banner">
+              <span id="eval-verdict-text">Belum ada salah saji melebihi batas yang dapat ditoleransi. Lanjutkan pengujian sampel untuk memverifikasi saldo.</span>
+              <span class="stamp-tag" id="eval-verdict-badge">MENUNGGU UJI</span>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="source-footer">
+    <span>Sumber Materi: Alvin A. Arens, Randal J. Elder, &amp; Mark S. Beasley — Auditing and Assurance Services: An Integrated Approach, Edisi ke-18 (Bab 16 &amp; Bab 17: Hillsburg Hardware Co., Tabel 17-1, 17-4, 17-8, dan Pinnacle Manufacturing / Remington Supply).</span>
+    <span>Catatan: Simulasi edukasional untuk pembelajaran Fase II Audit Sampling (Langkah 10 &amp; 11).</span>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       DATA & KONSTANTA REFERENSI (ARENS ED. 18 BAB 16 & 17)
+       Populasi tepat: 40 akun = $207.295 (Tabel 17-1)
+       Stratum 1 (>$15.000): 3 akun = $88.955
+       Stratum 2 ($5.000-$15.000): 10 akun = $71.235
+       Stratum 3 (<$5.000): 27 akun = $47.105
+    ========================================================================= */
+    const AR_POPULATION = [
+      // Stratum 1 (> $15,000) -> Sum = 88,955
+      { id: `ACC-101`, name: `PT Graha Konstruksi`, stratum: 1, book: 38420, trueAudit: 38420, outcome: `agreed`, note: `Pelanggan utama; konfirmasi positif dikembalikan tanpa selisih.` },
+      { id: `ACC-102`, name: `Remington Supply Co.`, stratum: 1, book: 28910, trueAudit: 26170, outcome: `disputed`, errorType: `cutoff`, note: `Faktur #144927 ($2.740 porsi akhir tahun) dikirim FOB Tujuan 29 Des 2023, tiba 4 Jan 2024.` },
+      { id: `ACC-103`, name: `Nusantara Hardware Corp.`, stratum: 1, book: 21625, trueAudit: 21625, outcome: `agreed`, note: `Saldo terkonfirmasi cocok dengan catatan sub-buku besar.` },
+
+      // Stratum 2 ($5,000 - $15,000) -> Sum = 71,235 (termasuk item Tabel 17-8)
+      { id: `ACC-201`, name: `Pelanggan #5111 (Karya Mandiri)`, stratum: 2, book: 12910, trueAudit: 12000, outcome: `disputed`, errorType: `salah_saji`, note: `Tabel 17-8: kesalahan penagihan harga satuan sebesar $910.` },
+      { id: `ACC-202`, name: `Pelanggan #9816 (Surya Baja)`, stratum: 2, book: 8947, trueAudit: 2947, outcome: `disputed`, errorType: `salah_saji`, note: `Tabel 17-8: faktur ganda tercatat $6.000 lebih saji.` },
+      { id: `ACC-203`, name: `Pelanggan #2073 (Mitra Niaga)`, stratum: 2, book: 6200, trueAudit: 6100, outcome: `disputed`, errorType: `salah_saji`, note: `Tabel 17-8: selisih biaya kirim $100 belum dikreditkan.` },
+      { id: `ACC-204`, name: `Sentosa Logistik`, stratum: 2, book: 7850, trueAudit: 7850, outcome: `nonresp`, altEvidence: { cash: 7850, cashDate: `14 Jan 2024`, invoice: `INV-8821 (22 Des 2023)`, bol: `BOL-4419 (Terkirim 22 Des 2023)`, corr: `Tidak ada sengketa.` }, note: `Debitur tidak membalas permintaan ke-1 maupun ke-2.` },
+      { id: `ACC-205`, name: `Prima Distribusi`, stratum: 2, book: 6940, trueAudit: 6940, outcome: `agreed`, note: `Konfirmasi positif cocok.` },
+      { id: `ACC-206`, name: `Bintang Timur Perkasa`, stratum: 2, book: 6420, trueAudit: 6420, outcome: `timing`, errorType: `timing`, reportedByClient: 0, note: `Cek $6.420 dikirim pelanggan 30 Des 2023 dan diterima klien 2 Jan 2024 (Timing Difference).` },
+      { id: `ACC-207`, name: `Indah Bangunan`, stratum: 2, book: 5890, trueAudit: 5890, outcome: `nonresp`, altEvidence: { cash: 5890, cashDate: `19 Jan 2024`, invoice: `INV-8890 (27 Des 2023)`, bol: `BOL-4472 (Terkirim 27 Des 2023)`, corr: `Email konfirmasi jadwal bayar.` }, note: `Tidak merespons pos/email konfirmasi; perlu prosedur alternatif.` },
+      { id: `ACC-208`, name: `Citra Teknik Utama`, stratum: 2, book: 5540, trueAudit: 5540, outcome: `agreed`, note: `Saldo sesuai catatan pelanggan.` },
+      { id: `ACC-209`, name: `Cakra Mekanik`, stratum: 2, book: 5388, trueAudit: 4888, outcome: `nonresp`, altEvidence: { cash: 4888, cashDate: `22 Jan 2024`, invoice: `INV-8904 (28 Des 2023)`, bol: `BOL-4491 (Sebagian barang retur)`, corr: `Memo kredit $500 disetujui 30 Des tapi belum dijurnal.` }, note: `Non-respons; penerimaan kas susulan hanya $4.888 karena retur $500.` },
+      { id: `ACC-210`, name: `Wijaya Material`, stratum: 2, book: 5150, trueAudit: 5150, outcome: `agreed`, note: `Saldo sesuai konfirmasi.` },
+
+      // Stratum 3 (< $5,000) -> 27 akun, Sum = 47,105
+      { id: `ACC-301`, name: `Toko Besi Harapan`, stratum: 3, book: 3450, trueAudit: 3450, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-302`, name: `CV Makmur Jaya`, stratum: 3, book: 3120, trueAudit: 2620, outcome: `disputed`, errorType: `salah_saji`, note: `Kelebihan catat kuantitas pengiriman sebesar $500.` },
+      { id: `ACC-303`, name: `Sinar Abadi`, stratum: 3, book: 2980, trueAudit: 2980, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-304`, name: `Daya Cipta Mandiri`, stratum: 3, book: 2740, trueAudit: 2740, outcome: `nonresp`, altEvidence: { cash: 2740, cashDate: `11 Jan 2024`, invoice: `INV-8912 (28 Des 2023)`, bol: `BOL-4501 (Terkirim 28 Des 2023)`, corr: `Lancar.` }, note: `Non-respons; dapat diverifikasi via kas susulan.` },
+      { id: `ACC-305`, name: `Mega Teknik`, stratum: 3, book: 2560, trueAudit: 2560, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-306`, name: `Karya Utama`, stratum: 3, book: 2410, trueAudit: 2410, outcome: `timing`, errorType: `timing`, reportedByClient: 1200, note: `Pembayaran dalam perjalanan $1.210 pada 31 Des 2023 (Timing Difference).` },
+      { id: `ACC-307`, name: `Andalas Hardware`, stratum: 3, book: 2290, trueAudit: 1840, outcome: `disputed`, errorType: `salah_saji`, note: `Diskon tunai 20% belum dicatat oleh bagian piutang ($450).` },
+      { id: `ACC-308`, name: `Artha Perkasa (T17-4)`, stratum: 3, book: 2125, trueAudit: 2125, outcome: `agreed`, note: `Referensi Tabel 17-4 ($2.125): saldo terkonfirmasi.` },
+      { id: `ACC-309`, name: `Lestari Perkakas`, stratum: 3, book: 1980, trueAudit: 1980, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-310`, name: `Maju Bersama`, stratum: 3, book: 1890, trueAudit: 1890, outcome: `nonresp`, altEvidence: { cash: 1890, cashDate: `18 Jan 2024`, invoice: `INV-8933 (29 Des 2023)`, bol: `BOL-4518 (Terkirim 29 Des 2023)`, corr: `Tidak ada.` }, note: `Non-respons setelah surat ke-2.` },
+      { id: `ACC-311`, name: `Budi Sentosa`, stratum: 3, book: 1820, trueAudit: 1820, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-312`, name: `Gemilang Konstruksi`, stratum: 3, book: 1750, trueAudit: 1750, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-313`, name: `Fajar Elektronik`, stratum: 3, book: 1690, trueAudit: 1390, outcome: `disputed`, errorType: `cutoff`, note: `Barang dikembalikan 30 Des 2023 namun kredit memo dicatat Januari ($300).` },
+      { id: `ACC-314`, name: `Delta Supply`, stratum: 3, book: 1620, trueAudit: 1620, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-315`, name: `Inti Logam`, stratum: 3, book: 1550, trueAudit: 1550, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-316`, name: `Tirta Kencana`, stratum: 3, book: 1490, trueAudit: 1490, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-317`, name: `Hutama Karya`, stratum: 3, book: 1420, trueAudit: 1420, outcome: `nonresp`, altEvidence: { cash: 0, cashDate: `Belum bayar`, invoice: `INV-8955 (30 Des 2023)`, bol: `BOL-4539 (Terkirim 30 Des 2023)`, corr: `Pelanggan mengonfirmasi faktur jatuh tempo Feb 2024.` }, note: `Non-respons; diverifikasi via faktur & dokumen pengiriman.` },
+      { id: `ACC-318`, name: `Panca Motor`, stratum: 3, book: 1360, trueAudit: 1360, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-319`, name: `Sari Bangun (T17-4)`, stratum: 3, book: 1281, trueAudit: 1281, outcome: `agreed`, note: `Referensi Tabel 17-4 ($1.281): konfirmasi sesuai.` },
+      { id: `ACC-320`, name: `Kencana Alat`, stratum: 3, book: 1210, trueAudit: 1210, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-321`, name: `Mulia Raya`, stratum: 3, book: 1140, trueAudit: 1140, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-322`, name: `Sejati Teknik`, stratum: 3, book: 1080, trueAudit: 1080, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-323`, name: `Tunas Baru`, stratum: 3, book: 1020, trueAudit: 720, outcome: `disputed`, errorType: `salah_saji`, note: `Kesalahan penjumlahan faktur sebesar $300.` },
+      { id: `ACC-324`, name: `Aneka Baut`, stratum: 3, book: 960, trueAudit: 960, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-325`, name: `Global Perkasa`, stratum: 3, book: 890, trueAudit: 890, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-326`, name: `Pratama Logistik`, stratum: 3, book: 740, trueAudit: 740, outcome: `agreed`, note: `Konfirmasi sesuai.` },
+      { id: `ACC-327`, name: `Bina Karya`, stratum: 3, book: 539, trueAudit: 539, outcome: `agreed`, note: `Konfirmasi sesuai.` }
+    ];
+
+    const STRATUM_TOTALS = { 1: 88955, 2: 71235, 3: 47105 };
+    const TOTAL_POP_DOLLARS = 207295;
+    const TOTAL_POP_UNITS = 40;
+
+    const CASE_STUDIES = {
+      hillsburg: {
+        title: `Hillsburg Hardware Co. (Bab 16 & 17)`,
+        body: `
+          <p>Sebagai senior audit pada penugasan <strong>Hillsburg Hardware Co.</strong>, Anda telah menetapkan materialitas keseluruhan sebesar <strong>$442.000</strong> (6% dari laba operasi $7.370.000) dan mengalokasikan materialitas kinerja piutang usaha sebesar <strong>$265.000</strong>.</p>
+          <div class="case-fact-strip">
+            <div class="case-fact-item"><strong>$207.295</strong><span>Populasi Buku (40 Akun)</span></div>
+            <div class="case-fact-item"><strong>10% ARIA</strong><span>Risiko Penerimaan Salah</span></div>
+            <div class="case-fact-item"><strong>3 Strata</strong><span>Stratifikasi Nilai Dolar</span></div>
+          </div>
+          <p>Dalam <strong>Fase II (Langkah 10 &amp; 11)</strong>, tugas Anda adalah memilih sampel representatif menggunakan metode <em>Non-Statistik (Stratifikasi)</em>, <em>Monetary Unit Sampling (MUS/PPS)</em>, atau <em>Variables Sampling</em>, lalu mengeksekusi konfirmasi positif dan prosedur alternatif untuk menguji eksistensi, akurasi, dan pisah batas piutang.</p>
+        `
+      },
+      pinnacle: {
+        title: `Pinnacle Manufacturing & Remington Supply (Fig. 16-9)`,
+        body: `
+          <p>Dalam pengujian piutang dan pisah batas akhir tahun pada <strong>Pinnacle Manufacturing</strong>, konfirmasi dan rekening koran dari <strong>Remington Supply</strong> menunjukkan total saldo terutang per 31 Desember 2023 sebesar <strong>$123.411,24</strong>, termasuk Faktur <code>#144927</code> senilai <strong>$53.529,00</strong>.</p>
+          <div class="case-fact-strip">
+            <div class="case-fact-item"><strong>29 Des 2023</strong><span>Tanggal Kirim FOB Tujuan</span></div>
+            <div class="case-fact-item"><strong>4 Jan 2024</strong><span>Barang Tiba di Gudang</span></div>
+            <div class="case-fact-item"><strong>$53.529</strong><span>Nilai Faktur #144927</span></div>
+          </div>
+          <p>Catatan auditor mengungkap bahwa pengiriman lain pada 30 Desember 2023 baru dicatat 2 Januari 2024, sementara Faktur <code>#144927</code> menggunakan syarat <strong>FOB Tujuan</strong> sehingga hak dan kendali baru berpindah pada 4 Januari 2024. Pada Langkah 11, auditor wajib memisahkan <em>cutoff misstatement</em> dari sekadar <em>timing difference</em>.</p>
+        `
+      }
+    };
+
+    const PREDICT_FLAPS = [
+      {
+        id: `flap1`,
+        badge: `Prediksi 01 · Langkah 10 (MUS vs Kelengkapan)`,
+        question: `Jika auditor memakai Monetary Unit Sampling (MUS) pada populasi $207.295, apakah metode ini efektif mendeteksi pelanggan bersaldo nol atau penjualan yang tidak tercatat?`,
+        options: [
+          { key: `A`, label: `Ya, karena setiap akun punya peluang sama untuk diperiksa.` },
+          { key: `B`, label: `Tidak, karena unit sampling MUS adalah $1 tercatat sehingga saldo $0 berpeluang 0%.` }
+        ],
+        correct: `B`,
+        analysis: `<strong>Analisis Buku Teks (Bab 17, hal. 621):</strong> Unit sampling dalam MUS adalah <em>satu dolar individual</em> dari saldo tercatat. Akun bersaldo nol atau faktur yang belum dicatat tidak memiliki unit dolar di populasi buku sehingga mustahil terpilih melalui PPS. Untuk menguji asersi kelengkapan (<em>completeness</em>), auditor wajib melakukan prosedur terpisah (misalnya menelusuri dokumen pengiriman ke jurnal penjualan atau mengonfirmasi akun aktif bersaldo nol).`
+      },
+      {
+        id: `flap2`,
+        badge: `Prediksi 02 · Langkah 11 (Penanganan Non-Respons)`,
+        question: `Setelah mengirim konfirmasi positif gelombang pertama dan kedua, 3 debitur tetap tidak merespons. Tindakan apa yang wajib dilakukan auditor?`,
+        options: [
+          { key: `A`, label: `Laksanakan prosedur audit alternatif (kas susulan, faktur, dokumen kirim).` },
+          { key: `B`, label: `Anggap non-respons sebagai saldo benar karena debitur tidak menyanggah.` }
+        ],
+        correct: `A`,
+        analysis: `<strong>Analisis Buku Teks (Bab 16, hal. 587):</strong> Menganggap konfirmasi positif yang tidak kembali sebagai bukti audit adalah <em>tidak tepat</em> (berbeda dengan konfirmasi negatif). Standar audit mewajibkan tindak lanjut dengan <strong>Prosedur Audit Alternatif</strong>—memeriksa penerimaan kas setelah tanggal neraca (Januari 2024), salinan faktur penjualan, dokumen pengiriman (<em>bill of lading</em>), serta korespondensi klien. Jika prosedur alternatif gagal atau tidak dilakukan, item tersebut harus diproyeksikan sebagai 100% salah saji lebih saji.`
+      },
+      {
+        id: `flap3`,
+        badge: `Prediksi 03 · Langkah 11 (Salah Saji vs Timing Difference)`,
+        question: `Pelanggan melaporkan perbedaan saldo karena cek baru dikirim 30 Desember dan diterima klien 2 Januari. Apakah temuan ini dihitung sebagai salah saji dalam proyeksi?`,
+        options: [
+          { key: `A`, label: `Bukan salah saji; ini adalah perbedaan waktu (timing difference) akibat pos.` },
+          { key: `B`, label: `Salah saji faktual; harus langsung diproyeksikan ke seluruh populasi.` }
+        ],
+        correct: `A`,
+        analysis: `<strong>Analisis Buku Teks (Bab 16, hal. 581 &amp; 588):</strong> Cek yang dikirim pelanggan pada 30 Desember dan diterima klien 2 Januari merupakan <strong>timing difference</strong> yang normal karena waktu pengiriman, bukan salah saji akuntansi. Sebaliknya, jika barang dikirim <em>FOB Tujuan</em> pada 29 Desember dan baru tiba 4 Januari namun sudah diakui sebagai pendapatan/piutang di 2023 (seperti kasus <em>Remington Supply</em>), itu adalah <strong>salah saji pisah batas (cutoff misstatement)</strong> yang wajib dicatat dalam log salah saji.`
+      }
+    ];
+
+    /* =========================================================================
+       STATE APLIKASI
+    ========================================================================= */
+    let appState = {
+      activeCase: `hillsburg`,
+      bookTilt: `gentle`,
+      mobilePage: `left`,
+      threeMode: `sampling`,
+      threeCamera: `iso`,
+      method: `nonstat`,       // 'nonstat' | 'mus' | 'variables'
+      tm: 40000,               // Tolerable misstatement
+      sampleTargetN: 19,       // Target sample size
+      aria: 10,                // 5 | 10 | 14
+      ppsStart: 1857,          // Systematic PPS random start
+      confForm: `positif`,     // 'positif' | 'blank' | 'faktur'
+      selectedSampleIds: [],   // Array of account IDs
+      ppsHitCounts: {},        // Map accountId -> hit count in PPS
+      confStates: {},          // Map accountId -> { status, resolved, altChecks: {}, classifiedAs }
+      activeInspectorId: null,
+      findings: [],            // Real-time logged misstatements
+      flaps: {
+        flap1: { choice: null, open: false },
+        flap2: { choice: null, open: false },
+        flap3: { choice: null, open: false }
+      },
+      secondReqSent: false
+    };
+
+    /* =========================================================================
+       THREE.JS 3D ENGINE VARIABLES
+    ========================================================================= */
+    let threeScene, threeCameraObj, threeRenderer, threeGroup;
+    let barMeshes = [];
+    let ppsPlanes = [];
+    let envelopeMeshes = [];
+    let threeAnimId = null;
+    let orbitSpherical = { theta: 0.65, phi: 1.02, radius: 30 };
+    let isDragging3D = false;
+    let lastPointer = { x: 0, y: 0 };
+    let pulseClock = 0;
+
+    function getTokenColor(name, fallbackHex) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallbackHex;
+    }
+
+    function initThreeEngine() {
+      const canvas = document.getElementById('three-stage');
+      if (!canvas || typeof THREE === 'undefined') return;
+      const wrap = canvas.parentElement;
+      const w = wrap ? wrap.clientWidth : 600;
+      const h = wrap ? wrap.clientHeight : 320;
+
+      threeScene = new THREE.Scene();
+      threeCameraObj = new THREE.PerspectiveCamera(42, w / Math.max(h, 1), 0.1, 200);
+      threeRenderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      threeRenderer.setSize(w, h, false);
+
+      // Lighting matching Charter brass & cream studio feel
+      const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+      threeScene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0xfff6e5, 0.92);
+      keyLight.position.set(14, 24, 16);
+      threeScene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xd5e1f2, 0.45);
+      fillLight.position.set(-16, 10, -12);
+      threeScene.add(fillLight);
+
+      // Base Ledger Plinth
+      const plinthGeo = new THREE.BoxGeometry(24, 0.4, 15);
+      const plinthMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(getTokenColor('--surface-container', '#ece5d4')),
+        roughness: 0.75,
+        metalness: 0.05
+      });
+      const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+      plinth.position.y = -0.25;
+      threeScene.add(plinth);
+
+      // Brass rim on plinth
+      const grid = new THREE.GridHelper(22, 11,
+        new THREE.Color(getTokenColor('--outline', '#b08d57')),
+        new THREE.Color(getTokenColor('--outline-variant', '#d9cfb8'))
+      );
+      grid.position.y = -0.02;
+      threeScene.add(grid);
+
+      threeGroup = new THREE.Group();
+      threeScene.add(threeGroup);
+
+      // Orbit drag & wheel zoom
+      canvas.addEventListener('pointerdown', function (e) {
+        isDragging3D = true;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!isDragging3D) return;
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        orbitSpherical.theta -= dx * 0.008;
+        orbitSpherical.phi = Math.max(0.32, Math.min(1.42, orbitSpherical.phi - dy * 0.008));
+        updateThreeCameraPos();
+      });
+      canvas.addEventListener('pointerup', function () { isDragging3D = false; });
+      canvas.addEventListener('pointercancel', function () { isDragging3D = false; });
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        orbitSpherical.radius = Math.max(16, Math.min(44, orbitSpherical.radius + e.deltaY * 0.015));
+        updateThreeCameraPos();
+      }, { passive: false });
+
+      window.addEventListener('resize', resizeThreeStage);
+      updateThreeCameraPos();
+      rebuildThreeScene();
+
+      if (threeAnimId) cancelAnimationFrame(threeAnimId);
+      animateThreeLoop();
+    }
+
+    function resizeThreeStage() {
+      const canvas = document.getElementById('three-stage');
+      if (!canvas || !threeRenderer || !threeCameraObj) return;
+      const wrap = canvas.parentElement;
+      if (!wrap) return;
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      threeCameraObj.aspect = w / h;
+      threeCameraObj.updateProjectionMatrix();
+      threeRenderer.setSize(w, h, false);
+    }
+
+    function updateThreeCameraPos() {
+      if (!threeCameraObj) return;
+      const r = orbitSpherical.radius;
+      const phi = orbitSpherical.phi;
+      const theta = orbitSpherical.theta;
+      threeCameraObj.position.set(
+        r * Math.sin(phi) * Math.sin(theta),
+        r * Math.cos(phi) + 1.5,
+        r * Math.sin(phi) * Math.cos(theta)
+      );
+      threeCameraObj.lookAt(0, 1.5, 0);
+    }
+
+    function setThreeCamera(preset) {
+      appState.threeCamera = preset;
+      if (preset === `iso`) {
+        orbitSpherical = { theta: 0.65, phi: 1.02, radius: 29 };
+      } else if (preset === `top`) {
+        orbitSpherical = { theta: 0.02, phi: 0.34, radius: 28 };
+      } else if (preset === `front`) {
+        orbitSpherical = { theta: 0.0, phi: 1.24, radius: 27 };
+      }
+      updateThreeCameraPos();
+      saveAppState();
+    }
+
+    function setThreeMode(mode) {
+      appState.threeMode = mode;
+      const btnSamp = document.getElementById('viz-mode-sampling');
+      const btnConf = document.getElementById('viz-mode-confirmation');
+      if (btnSamp) btnSamp.classList.toggle('active', mode === `sampling`);
+      if (btnConf) btnConf.classList.toggle('active', mode === `confirmation`);
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function clearThreeGroup() {
+      if (!threeGroup) return;
+      while (threeGroup.children.length > 0) {
+        const obj = threeGroup.children[0];
+        threeGroup.remove(obj);
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      }
+      barMeshes = [];
+      ppsPlanes = [];
+      envelopeMeshes = [];
+    }
+
+    function rebuildThreeScene() {
+      if (!threeGroup || typeof THREE === 'undefined') return;
+      clearThreeGroup();
+
+      const colNavy = new THREE.Color(getTokenColor('--primary', '#14213d'));
+      const colBrass = new THREE.Color(getTokenColor('--outline', '#b08d57'));
+      const colGreen = new THREE.Color(getTokenColor('--secondary', '#2d5a4a'));
+      const colClaret = new THREE.Color(getTokenColor('--error', '#9b2c2c'));
+      const colMuted = new THREE.Color(getTokenColor('--data-context', '#c2bba9'));
+
+      if (appState.threeMode === `sampling`) {
+        // 40 Accounts rendered in 3 spatial strata rows OR cumulative MUS ribbon
+        const isMUS = appState.method === `mus`;
+        const isVars = appState.method === `variables`;
+
+        // Stratum placement: 3 rows for Nonstat/Variables, 1 continuous winding ribbon for MUS
+        const interval = Math.max(1, Math.round(TOTAL_POP_DOLLARS / appState.sampleTargetN));
+
+        AR_POPULATION.forEach(function (acc, idx) {
+          const isSelected = appState.selectedSampleIds.indexOf(acc.id) !== -1;
+          const conf = appState.confStates[acc.id];
+          const hits = appState.ppsHitCounts[acc.id] || 0;
+
+          // Height proportional to book balance (scaled nicely)
+          const h = Math.max(0.45, Math.min(7.5, Math.sqrt(acc.book) * 0.038));
+          let x, z, w = 0.72, d = 0.72;
+
+          if (isMUS) {
+            // Arrange all 40 accounts along a 2-row S-curve cumulative dollar ribbon
+            const row = idx < 20 ? 0 : 1;
+            const col = row === 0 ? idx : (39 - idx);
+            x = (col - 9.5) * 1.05;
+            z = row === 0 ? -3.2 : 3.2;
+            w = 0.85;
+            d = 1.4;
+          } else {
+            // 3 Strata Rows (Stratum 1 front/high, Stratum 2 mid, Stratum 3 back)
+            if (acc.stratum === 1) {
+              x = (idx - 1) * 4.5;
+              z = -4.2;
+              w = 2.1;
+              d = 1.7;
+            } else if (acc.stratum === 2) {
+              const s2Idx = idx - 3;
+              x = (s2Idx - 4.5) * 2.05;
+              z = -0.4;
+              w = 1.35;
+              d = 1.35;
+            } else {
+              const s3Idx = idx - 13;
+              const subRow = s3Idx < 14 ? 0 : 1;
+              const subCol = subRow === 0 ? s3Idx : (s3Idx - 14);
+              x = (subCol - (subRow === 0 ? 6.5 : 6)) * 1.45;
+              z = subRow === 0 ? 3.1 : 5.1;
+              w = 0.95;
+              d = 0.95;
+            }
+          }
+
+          // Determine semantic color
+          let barColor = colMuted;
+          if (isSelected) {
+            barColor = colBrass;
+            if (conf) {
+              if (conf.status === `agreed` || conf.status === `timing` || conf.status === `resolved_clean`) {
+                barColor = colGreen;
+              } else if (conf.status === `disputed` || conf.status === `nonresp` || conf.status === `resolved_misstated`) {
+                barColor = colClaret;
+              } else {
+                barColor = colBrass;
+              }
+            }
+          } else {
+            barColor = acc.stratum === 1 ? colNavy : colMuted;
+          }
+
+          const geo = new THREE.BoxGeometry(w, h, d);
+          const mat = new THREE.MeshStandardMaterial({
+            color: barColor,
+            roughness: 0.45,
+            metalness: isSelected ? 0.25 : 0.05
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(x, h / 2, z);
+          mesh.userData = { baseY: h / 2, isSelected: isSelected, phase: idx * 0.25 };
+          threeGroup.add(mesh);
+          barMeshes.push(mesh);
+
+          // If Variables Sampling & selected & audited, show twin Audited Value column in front
+          if (isVars && isSelected) {
+            const hAudit = Math.max(0.35, Math.min(7.5, Math.sqrt(acc.trueAudit) * 0.038));
+            const aGeo = new THREE.BoxGeometry(w * 0.48, hAudit, d * 0.48);
+            const hasDiff = acc.book !== acc.trueAudit && acc.outcome !== `timing`;
+            const aMat = new THREE.MeshStandardMaterial({
+              color: hasDiff ? colClaret : colGreen,
+              roughness: 0.4
+            });
+            const aMesh = new THREE.Mesh(aGeo, aMat);
+            aMesh.position.set(x + w * 0.35, hAudit / 2, z + d * 0.45);
+            threeGroup.add(aMesh);
+          }
+
+          // If MUS and selected multiple hits, stack brass marker rings
+          if (isMUS && hits > 0) {
+            for (let k = 0; k < Math.min(hits, 4); k++) {
+              const markerGeo = new THREE.BoxGeometry(w + 0.14, 0.16, d + 0.14);
+              const markerMat = new THREE.MeshStandardMaterial({ color: colNavy, roughness: 0.3 });
+              const marker = new THREE.Mesh(markerGeo, markerMat);
+              marker.position.set(x, h + 0.2 + k * 0.26, z);
+              threeGroup.add(marker);
+            }
+          }
+        });
+
+        // If MUS mode, draw symbolic PPS interval sweep plane
+        if (isMUS) {
+          const planeGeo = new THREE.PlaneGeometry(0.12, 9.2);
+          const planeMat = new THREE.MeshBasicMaterial({
+            color: colBrass,
+            transparent: true,
+            opacity: 0.45,
+            side: THREE.DoubleSide
+          });
+          for (let p = -8; p <= 8; p += 4) {
+            const pMesh = new THREE.Mesh(planeGeo, planeMat);
+            pMesh.position.set(p, 3.6, 0);
+            pMesh.rotation.y = Math.PI / 2;
+            threeGroup.add(pMesh);
+            ppsPlanes.push(pMesh);
+          }
+        }
+
+        // Tolerable Misstatement / Materiality Reference Plane in Variables mode
+        if (isVars) {
+          const tmH = Math.max(1.2, Math.min(6.5, (appState.tm / 265000) * 6.5));
+          const tmGeo = new THREE.BoxGeometry(21, 0.06, 12.5);
+          const tmMat = new THREE.MeshBasicMaterial({
+            color: colBrass,
+            transparent: true,
+            opacity: 0.22
+          });
+          const tmPlane = new THREE.Mesh(tmGeo, tmMat);
+          tmPlane.position.set(0, tmH, 0.5);
+          threeGroup.add(tmPlane);
+        }
+
+      } else {
+        // CONFIRMATION FLOW 3D MODE
+        // Central Auditor Hub -> Orbiting Debtor Packets
+        const hubGeo = new THREE.CylinderGeometry(1.7, 1.9, 1.4, 24);
+        const hubMat = new THREE.MeshStandardMaterial({ color: colNavy, roughness: 0.35, metalness: 0.2 });
+        const hub = new THREE.Mesh(hubGeo, hubMat);
+        hub.position.set(0, 0.7, 0);
+        threeGroup.add(hub);
+
+        const capGeo = new THREE.CylinderGeometry(1.75, 1.75, 0.16, 24);
+        const capMat = new THREE.MeshStandardMaterial({ color: colBrass, roughness: 0.3, metalness: 0.4 });
+        const cap = new THREE.Mesh(capGeo, capMat);
+        cap.position.set(0, 1.45, 0);
+        threeGroup.add(cap);
+
+        const ids = appState.selectedSampleIds;
+        const count = Math.max(ids.length, 1);
+
+        ids.forEach(function (id, idx) {
+          const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+          if (!acc) return;
+          const conf = appState.confStates[id] || { status: `pending` };
+          const angle = (idx / count) * Math.PI * 2;
+          const radius = 6.2 + (acc.stratum === 1 ? -1.4 : acc.stratum === 3 ? 1.8 : 0);
+          const tx = Math.cos(angle) * radius;
+          const tz = Math.sin(angle) * radius;
+
+          let nodeCol = colBrass;
+          if (conf.status === `agreed` || conf.status === `timing` || conf.status === `resolved_clean`) nodeCol = colGreen;
+          else if (conf.status === `disputed` || conf.status === `nonresp` || conf.status === `resolved_misstated`) nodeCol = colClaret;
+
+          // Debtor pillar
+          const pH = Math.max(0.6, Math.min(4.2, Math.sqrt(acc.book) * 0.024));
+          const nodeGeo = new THREE.BoxGeometry(0.95, pH, 0.95);
+          const nodeMat = new THREE.MeshStandardMaterial({ color: nodeCol, roughness: 0.4 });
+          const node = new THREE.Mesh(nodeGeo, nodeMat);
+          node.position.set(tx, pH / 2, tz);
+          threeGroup.add(node);
+
+          // Confirmation Envelope Packet along connector
+          const envGeo = new THREE.BoxGeometry(0.62, 0.12, 0.42);
+          const envMat = new THREE.MeshStandardMaterial({ color: nodeCol, roughness: 0.3 });
+          const env = new THREE.Mesh(envGeo, envMat);
+          const tRatio = conf.status === `pending` ? 0.5 : 0.78;
+          env.position.set(tx * tRatio, 1.3 + (idx % 3) * 0.25, tz * tRatio);
+          env.lookAt(0, 1.3, 0);
+          env.userData = { tx: tx, tz: tz, baseH: 1.3 + (idx % 3) * 0.25, phase: idx * 0.5, status: conf.status };
+          threeGroup.add(env);
+          envelopeMeshes.push(env);
+
+          // Connector line on floor
+          const linePts = [new THREE.Vector3(0, 0.05, 0), new THREE.Vector3(tx, 0.05, tz)];
+          const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+          const lineMat = new THREE.LineBasicMaterial({ color: nodeCol, transparent: true, opacity: 0.55 });
+          const line = new THREE.Line(lineGeo, lineMat);
+          threeGroup.add(line);
+        });
+      }
+    }
+
+    function animateThreeLoop() {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) {
+        pulseClock += 0.025;
+        barMeshes.forEach(function (m) {
+          if (m.userData && m.userData.isSelected) {
+            m.position.y = m.userData.baseY + Math.sin(pulseClock + m.userData.phase) * 0.09 + 0.12;
+          }
+        });
+        envelopeMeshes.forEach(function (env) {
+          const ud = env.userData;
+          if (!ud) return;
+          const wave = ud.status === `pending` ? 0.5 + 0.18 * Math.sin(pulseClock * 1.4 + ud.phase) : 0.72;
+          env.position.x = ud.tx * wave;
+          env.position.z = ud.tz * wave;
+          env.position.y = ud.baseH + Math.sin(pulseClock * 1.8 + ud.phase) * 0.1;
+        });
+      }
+      if (threeRenderer && threeScene && threeCameraObj) {
+        threeRenderer.render(threeScene, threeCameraObj);
+      }
+      threeAnimId = requestAnimationFrame(animateThreeLoop);
+    }
+
+    /* =========================================================================
+       KASUS & FLAP KOGNITIF (HALAMAN KIRI)
+    ========================================================================= */
+    function selectCaseStudy(caseKey) {
+      appState.activeCase = caseKey;
+      const btnH = document.getElementById('case-btn-hillsburg');
+      const btnP = document.getElementById('case-btn-pinnacle');
+      if (btnH) btnH.classList.toggle('active', caseKey === `hillsburg`);
+      if (btnP) btnP.classList.toggle('active', caseKey === `pinnacle`);
+      renderCaseNarrative();
+      saveAppState();
+    }
+
+    function renderCaseNarrative() {
+      const container = document.getElementById('case-narrative-body');
+      if (!container) return;
+      const cs = CASE_STUDIES[appState.activeCase] || CASE_STUDIES.hillsburg;
+      container.innerHTML = cs.body;
+    }
+
+    function renderFlaps() {
+      const container = document.getElementById('flap-container');
+      if (!container) return;
+      let html = ``;
+      PREDICT_FLAPS.forEach(function (flap) {
+        const st = appState.flaps[flap.id] || { choice: null, open: false };
+        let verdictHtml = ``;
+        if (st.choice === flap.correct) {
+          verdictHtml = `<span class="flap-verdict match">Prediksi Tepat (${st.choice})</span>`;
+        } else if (st.choice) {
+          verdictHtml = `<span class="flap-verdict mismatch">Perlu Koreksi (Anda memilih ${st.choice}, Kunci: ${flap.correct})</span>`;
+        } else {
+          verdictHtml = `<span class="flap-verdict neutral">Pilih prediksi di atas terlebih dahulu atau tinjau analisis</span>`;
+        }
+
+        const optionsHtml = flap.options.map(function (opt) {
+          const chosen = st.choice === opt.key ? ` chosen` : ``;
+          return `<button type="button" class="predict-opt-btn${chosen}" onclick="chooseFlapOption('${flap.id}', '${opt.key}')"><strong>${opt.key}.</strong> ${opt.label}</button>`;
+        }).join('');
+
+        html += `
+          <article class="predict-card">
+            <div class="predict-header">
+              <span class="predict-badge">${flap.badge}</span>
+            </div>
+            <p class="predict-question">${flap.question}</p>
+            <div class="predict-options">${optionsHtml}</div>
+            <div class="flap-door-wrap">
+              <button type="button" class="flap-trigger" aria-expanded="${st.open ? 'true' : 'false'}" onclick="toggleFlapReveal('${flap.id}')">
+                <span>${st.open ? 'Tutup Flap Analisis' : 'Tekan Flap untuk Membuktikan Jawaban'}</span>
+                <span class="flap-icon" aria-hidden="true">&#9662;</span>
+              </button>
+              <div class="flap-reveal${st.open ? ' open' : ''}">
+                ${verdictHtml}
+                <div>${flap.analysis}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      });
+      container.innerHTML = html;
+      updateLeftTelemetry();
+    }
+
+    function chooseFlapOption(flapId, key) {
+      if (!appState.flaps[flapId]) appState.flaps[flapId] = { choice: null, open: false };
+      appState.flaps[flapId].choice = key;
+      appState.flaps[flapId].open = true;
+      renderFlaps();
+      saveAppState();
+    }
+
+    function toggleFlapReveal(flapId) {
+      if (!appState.flaps[flapId]) appState.flaps[flapId] = { choice: null, open: false };
+      appState.flaps[flapId].open = !appState.flaps[flapId].open;
+      renderFlaps();
+      saveAppState();
+    }
+
+    /* =========================================================================
+       PERSPEKTIF BUKU 3D & NAVIGASI MOBILE
+    ========================================================================= */
+    function setBookTilt(mode) {
+      appState.bookTilt = mode;
+      const cover = document.getElementById('book-cover');
+      if (cover) {
+        cover.classList.remove('tilt-flat', 'tilt-gentle', 'tilt-dramatic');
+        cover.classList.add('tilt-' + mode);
+      }
+      ['flat', 'gentle', 'dramatic'].forEach(function (m) {
+        const b = document.getElementById('tilt-' + m);
+        if (b) b.classList.toggle('active', m === mode);
+      });
+      saveAppState();
+    }
+
+    function switchMobilePage(side) {
+      appState.mobilePage = side;
+      const left = document.getElementById('page-left');
+      const right = document.getElementById('page-right');
+      const tabL = document.getElementById('tab-left-page');
+      const tabR = document.getElementById('tab-right-page');
+      if (left && right) {
+        left.classList.toggle('mobile-hidden', side !== `left`);
+        right.classList.toggle('mobile-hidden', side !== `right`);
+      }
+      if (tabL && tabR) {
+        tabL.classList.toggle('active', side === `left`);
+        tabR.classList.toggle('active', side === `right`);
+      }
+      if (side === `right`) {
+        setTimeout(resizeThreeStage, 40);
+      }
+    }
+
+    /* =========================================================================
+       LANGKAH 10: PEMILIHAN SAMPEL (NON-STATISTIK, MUS/PPS, VARIABLES)
+    ========================================================================= */
+    function selectSamplingMethod(method) {
+      appState.method = method;
+      ['nonstat', 'mus', 'variables'].forEach(function (m) {
+        const btn = document.getElementById('method-' + m);
+        if (btn) btn.classList.toggle('active', m === method);
+      });
+      updateSamplingReadout();
+      runSampleSelection();
+    }
+
+    function syncTmFromSlider(val) {
+      const n = Math.max(15000, Math.min(265000, Number(val) || 40000));
+      appState.tm = n;
+      const inp = document.getElementById('input-tm');
+      if (inp) inp.value = n;
+      updateSamplingReadout();
+      recalculateEvaluation();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function syncTmFromNumber(val) {
+      const n = Math.max(15000, Math.min(265000, Number(val) || 40000));
+      appState.tm = n;
+      const sld = document.getElementById('slider-tm');
+      if (sld) sld.value = n;
+      updateSamplingReadout();
+      recalculateEvaluation();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function syncSampleSizeFromSlider(val) {
+      const n = Math.max(8, Math.min(32, Number(val) || 19));
+      appState.sampleTargetN = n;
+      const inp = document.getElementById('input-n');
+      if (inp) inp.value = n;
+      updateSamplingReadout();
+      saveAppState();
+    }
+
+    function syncSampleSizeFromNumber(val) {
+      const n = Math.max(8, Math.min(32, Number(val) || 19));
+      appState.sampleTargetN = n;
+      const sld = document.getElementById('slider-n');
+      if (sld) sld.value = n;
+      updateSamplingReadout();
+      saveAppState();
+    }
+
+    function syncSeedFromSlider(val) {
+      const n = Math.max(1, Math.min(15000, Number(val) || 1857));
+      appState.ppsStart = n;
+      const inp = document.getElementById('input-pps-start');
+      if (inp) inp.value = n;
+      updateSamplingReadout();
+      saveAppState();
+    }
+
+    function syncSeedFromNumber(val) {
+      const n = Math.max(1, Math.min(15000, Number(val) || 1857));
+      appState.ppsStart = n;
+      const sld = document.getElementById('slider-seed');
+      if (sld) sld.value = n;
+      updateSamplingReadout();
+      saveAppState();
+    }
+
+    function updateAria(val) {
+      appState.aria = Number(val) || 10;
+      updateSamplingReadout();
+      recalculateEvaluation();
+      saveAppState();
+    }
+
+    function getConfidenceFactor(aria) {
+      if (aria === 5) return 3.0;
+      if (aria === 14) return 2.0;
+      return 2.31;
+    }
+
+    function getZScoreAria(aria) {
+      // Two-sided / one-sided normal factor for difference estimation (Arens Ch. 17)
+      if (aria === 5) return 1.96;
+      if (aria === 14) return 1.48;
+      return 1.65; // 10% ARIA -> 80% two-sided / 90% one-sided
+    }
+
+    function updateSamplingReadout() {
+      const el = document.getElementById('sampling-formula-readout');
+      const hudMethod = document.getElementById('hud-method');
+      const hudMetric = document.getElementById('hud-metric');
+      const hudTm = document.getElementById('hud-tm');
+
+      const cf = getConfidenceFactor(appState.aria);
+      const aicpaN = Math.max(3, Math.round((TOTAL_POP_DOLLARS * cf) / Math.max(appState.tm, 1000)));
+      const ppsInterval = Math.round(TOTAL_POP_DOLLARS / Math.max(appState.sampleTargetN, 1));
+
+      if (el) {
+        if (appState.method === `nonstat`) {
+          el.textContent = `Rumus AICPA: n ≈ (${formatUSD(TOTAL_POP_DOLLARS)} × ${cf}) / ${formatUSD(appState.tm)} = ${aicpaN} | Aktif: ${appState.sampleTargetN} akun (Stratum 1 diuji 100%).`;
+        } else if (appState.method === `mus`) {
+          el.textContent = `Interval PPS (J) = ${formatUSD(TOTAL_POP_DOLLARS)} / ${appState.sampleTargetN} = ${formatUSD(ppsInterval)} | Mulai acak: $${appState.ppsStart}.`;
+        } else {
+          el.textContent = `Difference Estimation: N = ${TOTAL_POP_UNITS} unit fisik | n = ${appState.sampleTargetN} | Z(ARIA ${appState.aria}%) = ${getZScoreAria(appState.aria)}.`;
+        }
+      }
+
+      if (hudMethod) {
+        hudMethod.textContent = appState.method === `nonstat`
+          ? `Metode: Non-Statistik (Stratifikasi)`
+          : appState.method === `mus`
+            ? `Metode: MUS / PPS Sistematis`
+            : `Metode: Variables (Difference Est.)`;
+      }
+      if (hudMetric) {
+        hudMetric.textContent = appState.method === `mus`
+          ? `Interval J: ${formatUSD(ppsInterval)} · Unik: ${appState.selectedSampleIds.length}`
+          : `Terpilih: ${appState.selectedSampleIds.length} akun`;
+      }
+      if (hudTm) {
+        hudTm.textContent = `TM: ${formatUSD(appState.tm)} · ARIA: ${appState.aria}%`;
+      }
+    }
+
+    function runSampleSelection() {
+      const targetN = appState.sampleTargetN;
+      const selected = [];
+      const hitCounts = {};
+
+      if (appState.method === `nonstat`) {
+        // Stratum 1: always 100% (all 3 accounts)
+        const s1 = AR_POPULATION.filter(function (a) { return a.stratum === 1; });
+        const s2 = AR_POPULATION.filter(function (a) { return a.stratum === 2; });
+        const s3 = AR_POPULATION.filter(function (a) { return a.stratum === 3; });
+
+        s1.forEach(function (a) { selected.push(a.id); hitCounts[a.id] = 1; });
+        const rem = Math.max(0, targetN - s1.length);
+        const n2 = Math.min(s2.length, Math.max(2, Math.round(rem * 0.56)));
+        const n3 = Math.min(s3.length, Math.max(2, rem - n2));
+
+        // Deterministic-seeded pick based on ppsStart so user gets reproducible + responsive results
+        const pickFrom = function (arr, count, offset) {
+          const indices = arr.map(function (_, i) { return i; });
+          let seed = appState.ppsStart + offset;
+          for (let i = indices.length - 1; i > 0; i--) {
+            seed = (seed * 9301 + 49297) % 233280;
+            const j = seed % (i + 1);
+            const tmp = indices[i];
+            indices[i] = indices[j];
+            indices[j] = tmp;
+          }
+          return indices.slice(0, count).map(function (i) { return arr[i]; });
+        };
+
+        pickFrom(s2, n2, 17).forEach(function (a) { selected.push(a.id); hitCounts[a.id] = 1; });
+        pickFrom(s3, n3, 53).forEach(function (a) { selected.push(a.id); hitCounts[a.id] = 1; });
+
+      } else if (appState.method === `mus`) {
+        // Systematic Probability Proportional to Size (PPS) using Cumulative Dollar Units!
+        const interval = Math.max(1, Math.round(TOTAL_POP_DOLLARS / targetN));
+        const start = ((appState.ppsStart - 1) % interval) + 1;
+
+        // Build cumulative ranges
+        const cumRanges = [];
+        let running = 0;
+        AR_POPULATION.forEach(function (acc) {
+          const low = running + 1;
+          running += acc.book;
+          cumRanges.push({ id: acc.id, low: low, high: running });
+        });
+
+        for (let k = 0; k < targetN; k++) {
+          const dollarUnit = start + k * interval;
+          if (dollarUnit > TOTAL_POP_DOLLARS) break;
+          const match = cumRanges.find(function (r) { return dollarUnit >= r.low && dollarUnit <= r.high; });
+          if (match) {
+            if (selected.indexOf(match.id) === -1) selected.push(match.id);
+            hitCounts[match.id] = (hitCounts[match.id] || 0) + 1;
+          }
+        }
+      } else {
+        // Variables Sampling (Difference Estimation): simple random sample across 40 units
+        const indices = AR_POPULATION.map(function (_, i) { return i; });
+        let seed = appState.ppsStart + 101;
+        for (let i = indices.length - 1; i > 0; i--) {
+          seed = (seed * 9301 + 49297) % 233280;
+          const j = seed % (i + 1);
+          const tmp = indices[i];
+          indices[i] = indices[j];
+          indices[j] = tmp;
+        }
+        indices.slice(0, targetN).sort(function (a, b) { return a - b; }).forEach(function (idx) {
+          const id = AR_POPULATION[idx].id;
+          selected.push(id);
+          hitCounts[id] = 1;
+        });
+      }
+
+      appState.selectedSampleIds = selected;
+      appState.ppsHitCounts = hitCounts;
+      appState.confStates = {};
+      appState.secondReqSent = false;
+      appState.activeInspectorId = selected[0] || null;
+
+      selected.forEach(function (id) {
+        appState.confStates[id] = {
+          status: `pending`,
+          altChecks: { cash: false, docs: false, corr: false },
+          classified: false
+        };
+      });
+
+      // Reset sample-linked findings when re-sampling, keep manual custom entries
+      appState.findings = appState.findings.filter(function (f) { return f.source === `manual`; });
+
+      updateSamplingReadout();
+      renderSampleTable();
+      renderInspector();
+      renderFindingsTable();
+      recalculateEvaluation();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    /* =========================================================================
+       LANGKAH 11: SIMULATOR KONFIRMASI & PROSEDUR ALTERNATIF
+    ========================================================================= */
+    function setConfirmationForm(val) {
+      appState.confForm = val;
+      saveAppState();
+    }
+
+    function dispatchConfirmations() {
+      if (appState.selectedSampleIds.length === 0) {
+        runSampleSelection();
+      }
+      appState.selectedSampleIds.forEach(function (id) {
+        const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+        if (!acc) return;
+        const st = appState.confStates[id] || { status: `pending`, altChecks: {}, classified: false };
+        if (st.status === `pending`) {
+          st.status = acc.outcome; // 'agreed' | 'disputed' | 'nonresp' | 'timing'
+        }
+        appState.confStates[id] = st;
+      });
+
+      // Focus first actionable item (nonresp or disputed)
+      const firstAction = appState.selectedSampleIds.find(function (id) {
+        const s = appState.confStates[id] && appState.confStates[id].status;
+        return s === `disputed` || s === `nonresp` || s === `timing`;
+      });
+      appState.activeInspectorId = firstAction || appState.selectedSampleIds[0] || null;
+
+      renderSampleTable();
+      renderInspector();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function sendSecondRequest() {
+      appState.secondReqSent = true;
+      // In textbook realism, 1 small non-response responds after 2nd request, others remain non-response requiring alternative procedures
+      let converted = false;
+      appState.selectedSampleIds.forEach(function (id) {
+        const st = appState.confStates[id];
+        const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+        if (st && st.status === `nonresp` && acc && acc.stratum === 3 && !converted) {
+          st.status = `agreed`;
+          converted = true;
+        }
+      });
+      renderSampleTable();
+      renderInspector();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function inspectSampleRow(id) {
+      appState.activeInspectorId = id;
+      renderSampleTable();
+      renderInspector();
+      saveAppState();
+    }
+
+    function renderSampleTable() {
+      const tbody = document.getElementById('sample-table-body');
+      if (!tbody) return;
+
+      if (appState.selectedSampleIds.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 1.2rem; color: var(--on-surface-variant);">Belum ada sampel dipilih. Klik <strong>Pilih Sampel (Langkah 10)</strong> di atas.</td></tr>`;
+        return;
+      }
+
+      let rows = ``;
+      appState.selectedSampleIds.forEach(function (id) {
+        const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+        if (!acc) return;
+        const st = appState.confStates[id] || { status: `pending`, classified: false };
+        const hits = appState.ppsHitCounts[id] || 1;
+        const selectedCls = appState.activeInspectorId === id ? ` class="selected-row"` : ``;
+
+        let statusBadge = `<span class="status-chip pending">Belum Dikirim</span>`;
+        if (st.status === `agreed`) statusBadge = `<span class="status-chip agreed">Cocok</span>`;
+        else if (st.status === `nonresp`) statusBadge = `<span class="status-chip nonresp">Non-Respons</span>`;
+        else if (st.status === `disputed`) statusBadge = `<span class="status-chip disputed">Selisih</span>`;
+        else if (st.status === `timing`) statusBadge = `<span class="status-chip timing">Selisih Dilaporkan</span>`;
+        else if (st.status === `resolved_clean`) statusBadge = `<span class="status-chip agreed">Terverifikasi Alt.</span>`;
+        else if (st.status === `resolved_misstated`) statusBadge = `<span class="status-chip disputed">Salah Saji Tercatat</span>`;
+
+        const stratumTxt = appState.method === `mus`
+          ? `PPS (${hits}× hit)`
+          : `Stratum ${acc.stratum}`;
+
+        rows += `
+          <tr${selectedCls}>
+            <td><code>${acc.id}</code></td>
+            <td>${acc.name}</td>
+            <td>${stratumTxt}</td>
+            <td class="num">${formatUSD(acc.book)}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <button type="button" class="btn-mini" onclick="inspectSampleRow('${acc.id}')">Periksa</button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+
+    function renderInspector() {
+      const titleEl = document.getElementById('inspector-title');
+      const tagEl = document.getElementById('inspector-tag');
+      const contentEl = document.getElementById('inspector-content');
+      if (!titleEl || !tagEl || !contentEl) return;
+
+      const id = appState.activeInspectorId;
+      const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+      if (!acc) {
+        titleEl.textContent = `Pilih baris sampel di atas untuk menguji bukti`;
+        tagEl.textContent = `Menunggu Seleksi`;
+        contentEl.innerHTML = `Klik tombol <strong>Kirim Konfirmasi Gelombang 1</strong> untuk menguji sampel Anda.`;
+        return;
+      }
+
+      const st = appState.confStates[id] || { status: `pending`, altChecks: {}, classified: false };
+      titleEl.textContent = `${acc.id} — ${acc.name} (${formatUSD(acc.book)})`;
+
+      if (st.status === `pending`) {
+        tagEl.textContent = `Siap Dikirim (${appState.confForm})`;
+        contentEl.innerHTML = `<p style="margin:0;">Konfirmasi bentuk <strong>${appState.confForm}</strong> siap dikirim ke ${acc.name}. Tekan <strong>Kirim Konfirmasi Gelombang 1</strong> untuk memulai Langkah 11.</p>`;
+      } else if (st.status === `agreed`) {
+        tagEl.textContent = `Bukti Konfirmasi Cukup`;
+        contentEl.innerHTML = `<p style="margin:0;">${acc.note} Saldo <strong>${formatUSD(acc.book)}</strong> terkonfirmasi secara independen dari pihak ketiga.</p>`;
+      } else if (st.status === `disputed` || st.status === `timing`) {
+        const isTiming = acc.outcome === `timing`;
+        tagEl.textContent = `Perlu Analisis Selisih`;
+        const reportedVal = isTiming ? formatUSD(acc.reportedByClient || 0) : formatUSD(acc.trueAudit);
+        contentEl.innerHTML = `
+          <p style="margin:0 0 var(--space-sm);"><strong>Balasan Debitur:</strong> Pelanggan mencatat saldo sebesar <strong>${reportedVal}</strong> (selisih ${formatUSD(acc.book - (isTiming ? (acc.reportedByClient || 0) : acc.trueAudit))}).<br>
+          <strong>Catatan Investigasi Auditor:</strong> ${acc.note}</p>
+          <div style="display:flex; flex-wrap:wrap; gap: var(--space-xs);">
+            <button type="button" class="btn-primary" onclick="resolveDispute('${acc.id}', 'misstatement')">Catat sebagai Salah Saji</button>
+            <button type="button" class="btn-secondary" onclick="resolveDispute('${acc.id}', 'timing')">Klasifikasikan Timing Difference ($0)</button>
+          </div>
+          <div id="dispute-feedback-${acc.id}" style="margin-top: var(--space-xs); font-size: 0.82rem; color: var(--tertiary);"></div>
+        `;
+      } else if (st.status === `nonresp`) {
+        tagEl.textContent = `Wajib Prosedur Alternatif`;
+        const ev = acc.altEvidence || { cash: acc.trueAudit, cashDate: `15 Jan 2024`, invoice: `INV-8900`, bol: `BOL-4400`, corr: `Tidak ada.` };
+        const c = st.altChecks || { cash: false, docs: false, corr: false };
+        contentEl.innerHTML = `
+          <p style="margin:0 0 var(--space-xs);">Debitur tidak membalas konfirmasi positif${appState.secondReqSent ? ' (termasuk permintaan ke-2)' : ''}. Lakukan <strong>Prosedur Audit Alternatif</strong>:</p>
+          <div class="alt-proc-grid">
+            <button type="button" class="alt-btn${c.cash ? ' done' : ''}" onclick="runAltProc('${acc.id}', 'cash')">
+              <span>1. Cek Kas Susulan (${ev.cashDate}): <strong>${formatUSD(ev.cash)}</strong></span>
+            </button>
+            <button type="button" class="alt-btn${c.docs ? ' done' : ''}" onclick="runAltProc('${acc.id}', 'docs')">
+              <span>2. Faktur &amp; Dokumen Kirim: <strong>${ev.invoice} / ${ev.bol}</strong></span>
+            </button>
+            <button type="button" class="alt-btn${c.corr ? ' done' : ''}" onclick="runAltProc('${acc.id}', 'corr')">
+              <span>3. Korespondensi Klien: <strong>${ev.corr}</strong></span>
+            </button>
+            <button type="button" class="alt-btn" onclick="resolveNonRespAsOverstatement('${acc.id}')">
+              <span>4. Anggap 100% Lebih Saji (Jika Bukti Nihil)</span>
+            </button>
+          </div>
+        `;
+      } else if (st.status === `resolved_clean`) {
+        tagEl.textContent = `Selesai via Alternatif`;
+        contentEl.innerHTML = `<p style="margin:0; color: var(--positive);"><strong>Terverifikasi:</strong> Prosedur audit alternatif membuktikan eksistensi dan akurasi saldo <strong>${formatUSD(acc.trueAudit)}</strong> tanpa salah saji.</p>`;
+      } else if (st.status === `resolved_misstated`) {
+        tagEl.textContent = `Salah Saji Tercatat`;
+        contentEl.innerHTML = `<p style="margin:0; color: var(--error);"><strong>Temuan Dicatat ke Log:</strong> Perbedaan sebesar <strong>${formatUSD(acc.book - acc.trueAudit)}</strong> telah dimasukkan ke pencatatan salah saji waktu nyata dan diproyeksikan ke populasi.</p>`;
+      }
+    }
+
+    function resolveDispute(id, decision) {
+      const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+      if (!acc) return;
+      const st = appState.confStates[id];
+      const fb = document.getElementById('dispute-feedback-' + id);
+
+      if (decision === `timing`) {
+        if (acc.outcome !== `timing`) {
+          if (fb) fb.textContent = `Perhatian: Catatan bukti menunjukkan ini bukan perbedaan waktu pos, melainkan salah saji ${acc.errorType === 'cutoff' ? 'pisah batas (cutoff)' : 'faktual'}!`;
+          return;
+        }
+        st.status = `resolved_clean`;
+        st.classified = true;
+      } else {
+        if (acc.outcome === `timing`) {
+          if (fb) fb.textContent = `Perhatian: Cek dalam perjalanan pada 30 Des → 2 Jan adalah Timing Difference ($0 salah saji). Pilih "Klasifikasikan Timing Difference".`;
+          return;
+        }
+        st.status = `resolved_misstated`;
+        st.classified = true;
+        upsertFinding({
+          id: acc.id,
+          name: acc.name,
+          stratum: acc.stratum,
+          book: acc.book,
+          audit: acc.trueAudit,
+          cause: acc.errorType === `cutoff` ? `Salah Saji Pisah Batas` : `Salah Saji Faktual`,
+          source: `sample`
+        });
+      }
+
+      renderSampleTable();
+      renderInspector();
+      renderFindingsTable();
+      recalculateEvaluation();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function runAltProc(id, checkType) {
+      const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+      const st = appState.confStates[id];
+      if (!acc || !st) return;
+      if (!st.altChecks) st.altChecks = { cash: false, docs: false, corr: false };
+      st.altChecks[checkType] = true;
+
+      // Once at least cash + docs (or all 3) checked, finalize outcome based on trueAudit
+      if (st.altChecks.cash && st.altChecks.docs) {
+        if (acc.book === acc.trueAudit) {
+          st.status = `resolved_clean`;
+        } else {
+          st.status = `resolved_misstated`;
+          upsertFinding({
+            id: acc.id,
+            name: acc.name,
+            stratum: acc.stratum,
+            book: acc.book,
+            audit: acc.trueAudit,
+            cause: `Salah Saji (Prosedur Alternatif)`,
+            source: `sample`
+          });
+        }
+      }
+
+      renderSampleTable();
+      renderInspector();
+      renderFindingsTable();
+      recalculateEvaluation();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    function resolveNonRespAsOverstatement(id) {
+      const acc = AR_POPULATION.find(function (a) { return a.id === id; });
+      const st = appState.confStates[id];
+      if (!acc || !st) return;
+      st.status = `resolved_misstated`;
+      upsertFinding({
+        id: acc.id,
+        name: acc.name,
+        stratum: acc.stratum,
+        book: acc.book,
+        audit: 0,
+        cause: `Non-Respons 100% Lebih Saji`,
+        source: `sample`
+      });
+      renderSampleTable();
+      renderInspector();
+      renderFindingsTable();
+      recalculateEvaluation();
+      updateLeftTelemetry();
+      rebuildThreeScene();
+      saveAppState();
+    }
+
+    /* =========================================================================
+       PENCATATAN TEMUAN SALAH SAJI REAL-TIME & PROYEKSI (LANGKAH 12)
+    ========================================================================= */
+    function upsertFinding(entry) {
+      const existingIdx = appState.findings.findIndex(function (f) { return f.id === entry.id; });
+      if (existingIdx !== -1) {
+        appState.findings[existingIdx] = entry;
+      } else {
+        appState.findings.push(entry);
+      }
+    }
+
+    function addManualFinding(e) {
+      e.preventDefault();
+      const accEl = document.getElementById('manual-account');
+      const bookEl = document.getElementById('manual-book');
+      const auditEl = document.getElementById('manual-audit');
+      const causeEl = document.getElementById('manual-cause');
+      if (!accEl || !bookEl || !auditEl || !causeEl) return;
+
+      const name = accEl.value.trim() || `Sampel Manual`;
+      const book = Math.max(1, Number(bookEl.value) || 1);
+      const causeKey = causeEl.value;
+      const audit = causeKey === `timing` ? book : Math.max(0, Number(auditEl.value) || 0);
+
+      const causeLabel = causeKey === `cutoff`
+        ? `Salah Saji Pisah Batas`
+        : causeKey === `timing`
+          ? `Perbedaan Waktu ($0)`
+          : `Salah Saji Faktual`;
+
+      const stratum = book > 15000 ? 1 : book >= 5000 ? 2 : 3;
+
+      appState.findings.push({
+        id: `MAN-` + (Date.now() % 10000),
+        name: name,
+        stratum: stratum,
+        book: book,
+        audit: audit,
+        cause: causeLabel,
+        source: `manual`
+      });
+
+      accEl.value = ``;
+      renderFindingsTable();
+      recalculateEvaluation();
+      saveAppState();
+    }
+
+    function removeFinding(idx) {
+      appState.findings.splice(idx, 1);
+      renderFindingsTable();
+      recalculateEvaluation();
+      saveAppState();
+    }
+
+    function computeFindingProjection(finding) {
+      const diff = finding.book - finding.audit;
+      if (diff === 0) return 0;
+
+      if (appState.method === `mus`) {
+        const interval = Math.max(1, Math.round(TOTAL_POP_DOLLARS / Math.max(appState.sampleTargetN, 1)));
+        if (finding.book > interval) {
+          return diff; // 100% projected = actual misstatement
+        }
+        const tainting = diff / finding.book;
+        return Math.round(tainting * interval);
+      } else if (appState.method === `nonstat`) {
+        // Weighted stratum projection based on active sample book value in that stratum
+        const s = finding.stratum || 2;
+        const sampleStratumBook = appState.selectedSampleIds.reduce(function (sum, id) {
+          const a = AR_POPULATION.find(function (x) { return x.id === id; });
+          return a && a.stratum === s ? sum + a.book : sum;
+        }, 0);
+        const denom = Math.max(sampleStratumBook, finding.book);
+        return Math.round((diff / denom) * (STRATUM_TOTALS[s] || finding.book));
+      } else {
+        // Variables Difference Estimation: proportional unit contribution (N / n)
+        const n = Math.max(appState.selectedSampleIds.length, appState.sampleTargetN, 1);
+        return Math.round((diff / n) * TOTAL_POP_UNITS);
+      }
+    }
+
+    function renderFindingsTable() {
+      const tbody = document.getElementById('findings-table-body');
+      if (!tbody) return;
+
+      if (appState.findings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 1rem; color: var(--on-surface-variant);">Belum ada salah saji tercatat. Jalankan konfirmasi pada Langkah 11 atau catat temuan manual di atas.</td></tr>`;
+        return;
+      }
+
+      let rows = ``;
+      appState.findings.forEach(function (f, idx) {
+        const diff = f.book - f.audit;
+        const proj = computeFindingProjection(f);
+        rows += `
+          <tr>
+            <td><strong>${f.id}</strong><br><span style="font-size:0.74rem; color:var(--on-surface-variant);">${f.name}</span></td>
+            <td>${f.cause}</td>
+            <td class="num">${formatUSD(f.book)}</td>
+            <td class="num">${formatUSD(f.audit)}</td>
+            <td class="num" style="color: ${diff !== 0 ? 'var(--error)' : 'var(--positive)'}; font-weight:600;">${formatUSD(diff)}</td>
+            <td class="num" style="font-weight:600;">${formatUSD(proj)}</td>
+            <td><button type="button" class="btn-mini" aria-label="Hapus temuan" onclick="removeFinding(${idx})">&times;</button></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+
+    function recalculateEvaluation() {
+      const factualEl = document.getElementById('eval-factual');
+      const countEl = document.getElementById('eval-count');
+      const projEl = document.getElementById('eval-projected');
+      const noteEl = document.getElementById('eval-method-note');
+      const upperEl = document.getElementById('eval-upper-bound');
+      const tmCompEl = document.getElementById('eval-tm-compare');
+      const bannerEl = document.getElementById('eval-verdict-banner');
+      const verdictTextEl = document.getElementById('eval-verdict-text');
+      const verdictBadgeEl = document.getElementById('eval-verdict-badge');
+
+      let totalFactual = 0;
+      let totalProjected = 0;
+
+      appState.findings.forEach(function (f) {
+        totalFactual += (f.book - f.audit);
+        totalProjected += computeFindingProjection(f);
+      });
+
+      let upperBound = totalProjected;
+      let methodNote = `Point Estimate (Stratifikasi)`;
+
+      if (appState.method === `mus`) {
+        const interval = Math.max(1, Math.round(TOTAL_POP_DOLLARS / Math.max(appState.sampleTargetN, 1)));
+        const basicPrecision = Math.round(getConfidenceFactor(appState.aria) * interval);
+        // Conservative MUS upper bound: Basic Precision + Projected Misstatements + incremental allowance (~25% of non-100% projected)
+        upperBound = basicPrecision + totalProjected + Math.round(totalProjected * 0.2);
+        methodNote = `MUS Bound (Basic Prec. ${formatUSD(basicPrecision)})`;
+      } else if (appState.method === `variables`) {
+        const n = Math.max(appState.selectedSampleIds.length, appState.sampleTargetN, 1);
+        const N = TOTAL_POP_UNITS;
+        // Sample SD of misstatements
+        const diffs = appState.findings.map(function (f) { return f.book - f.audit; });
+        while (diffs.length < n) diffs.push(0);
+        const mean = diffs.reduce(function (a, b) { return a + b; }, 0) / n;
+        const variance = diffs.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / Math.max(n - 1, 1);
+        const sd = Math.sqrt(variance);
+        const fpc = Math.sqrt(Math.max(0, (N - n) / N));
+        const precision = Math.round(getZScoreAria(appState.aria) * sd * Math.sqrt(N * N / n) * fpc);
+        upperBound = Math.abs(totalProjected) + precision;
+        methodNote = `Point Est. ± Presisi ${formatUSD(precision)}`;
+      } else {
+        // Non-statistical allowance for sampling risk = TM - Projected
+        upperBound = totalProjected;
+      }
+
+      if (factualEl) factualEl.textContent = formatUSD(totalFactual);
+      if (countEl) countEl.textContent = `${appState.findings.length} temuan tercatat`;
+      if (projEl) projEl.textContent = formatUSD(totalProjected);
+      if (noteEl) noteEl.textContent = methodNote;
+      if (upperEl) upperEl.textContent = formatUSD(upperBound);
+      if (tmCompEl) tmCompEl.textContent = `vs TM ${formatUSD(appState.tm)}`;
+
+      const isRejected = upperBound > appState.tm;
+      if (bannerEl && verdictTextEl && verdictBadgeEl) {
+        bannerEl.classList.remove('accept', 'reject');
+        bannerEl.classList.add(isRejected ? 'reject' : 'accept');
+        if (isRejected) {
+          verdictBadgeEl.textContent = `POPULASI DITOLAK`;
+          verdictTextEl.textContent = `Batas salah saji (${formatUSD(upperBound)}) melebihi Tolerable Misstatement (${formatUSD(appState.tm)}). Auditor harus meminta klien menyesuaikan buku atau memperluas pengujian.`;
+        } else {
+          verdictBadgeEl.textContent = `DAPAT DITERIMA`;
+          verdictTextEl.textContent = `Pada parameter saat ini, batas estimasi salah saji (${formatUSD(upperBound)}) berada di bawah Tolerable Misstatement (${formatUSD(appState.tm)}).`;
+        }
+      }
+    }
+
+    function updateLeftTelemetry() {
+      const sampleCountEl = document.getElementById('tel-sample-count');
+      const sampleDollarsEl = document.getElementById('tel-sample-dollars');
+      const confDoneEl = document.getElementById('tel-conf-done');
+      const nonRespLeftEl = document.getElementById('tel-nonresp-left');
+      const flapsDoneEl = document.getElementById('tel-flaps-done');
+      const flapsScoreEl = document.getElementById('tel-flaps-score');
+
+      const totalSample = appState.selectedSampleIds.length;
+      const totalBook = appState.selectedSampleIds.reduce(function (s, id) {
+        const a = AR_POPULATION.find(function (x) { return x.id === id; });
+        return a ? s + a.book : s;
+      }, 0);
+
+      let completed = 0;
+      let pendingNonResp = 0;
+      appState.selectedSampleIds.forEach(function (id) {
+        const st = appState.confStates[id];
+        if (!st) return;
+        if (st.status === `agreed` || st.status === `resolved_clean` || st.status === `resolved_misstated`) {
+          completed++;
+        } else if (st.status === `nonresp`) {
+          pendingNonResp++;
+        }
+      });
+
+      if (sampleCountEl) sampleCountEl.textContent = `${totalSample} akun`;
+      if (sampleDollarsEl) sampleDollarsEl.textContent = `${formatUSD(totalBook)} tercakup`;
+      if (confDoneEl) confDoneEl.textContent = `${completed} / ${totalSample}`;
+      if (nonRespLeftEl) {
+        nonRespLeftEl.textContent = `${pendingNonResp} non-respons`;
+        nonRespLeftEl.className = `figure-delta` + (pendingNonResp > 0 ? ` error` : ` positive`);
+      }
+
+      let openedFlaps = 0;
+      let correctFlaps = 0;
+      PREDICT_FLAPS.forEach(function (f) {
+        const fst = appState.flaps[f.id];
+        if (fst && fst.open) openedFlaps++;
+        if (fst && fst.choice === f.correct) correctFlaps++;
+      });
+      if (flapsDoneEl) flapsDoneEl.textContent = `${openedFlaps} / 3`;
+      if (flapsScoreEl) flapsScoreEl.textContent = `${correctFlaps} prediksi tepat`;
+    }
+
+    function formatUSD(n) {
+      const sign = n < 0 ? `-` : ``;
+      return sign + `$` + Math.abs(Math.round(n)).toLocaleString('id-ID');
+    }
+
+    /* =========================================================================
+       EKSPOR KERTAS KERJA & RESET SESI & STATE PERSISTENCE
+    ========================================================================= */
+    function exportWorkpaperCSV() {
+      const lines = [
+        `KERTAS KERJA AUDIT SAMPLING FASE II (ARENS ED. 18 BAB 17)`,
+        `Metode,${appState.method.toUpperCase()}`,
+        `Tolerable Misstatement,$${appState.tm}`,
+        `ARIA,${appState.aria}%`,
+        ``,
+        `ID Akun,Pelanggan,Jenis Temuan,Nilai Tercatat,Nilai Audit,Salah Saji Aktual,Proyeksi Populasi`
+      ];
+      appState.findings.forEach(function (f) {
+        const diff = f.book - f.audit;
+        const proj = computeFindingProjection(f);
+        lines.push(`${f.id},"${f.name}","${f.cause}",${f.book},${f.audit},${diff},${proj}`);
+      });
+      const csvContent = lines.join('\n');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'kertas-kerja-audit-bab17.csv'
+        });
+      }
+    }
+
+    function handleResetApp(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `Klik lagi untuk reset`;
+        btn.classList.add('danger-armed');
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('danger-armed');
+            const s = btn.querySelector('span');
+            if (s) s.textContent = `Atur Ulang Sesi`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('danger-armed');
+      const s = btn.querySelector('span');
+      if (s) s.textContent = `Atur Ulang Sesi`;
+
+      appState.findings = [];
+      appState.flaps = {
+        flap1: { choice: null, open: false },
+        flap2: { choice: null, open: false },
+        flap3: { choice: null, open: false }
+      };
+      appState.method = `nonstat`;
+      appState.tm = 40000;
+      appState.sampleTargetN = 19;
+      appState.aria = 10;
+      appState.ppsStart = 1857;
+      syncInputsFromState();
+      selectSamplingMethod(`nonstat`);
+      renderFlaps();
+      saveAppState();
+    }
+
+    function syncInputsFromState() {
+      const sTm = document.getElementById('slider-tm');
+      const iTm = document.getElementById('input-tm');
+      const sN = document.getElementById('slider-n');
+      const iN = document.getElementById('input-n');
+      const sAria = document.getElementById('select-aria');
+      const sSeed = document.getElementById('slider-seed');
+      const iSeed = document.getElementById('input-pps-start');
+      const sConf = document.getElementById('select-conf-type');
+
+      if (sTm) sTm.value = appState.tm;
+      if (iTm) iTm.value = appState.tm;
+      if (sN) sN.value = appState.sampleTargetN;
+      if (iN) iN.value = appState.sampleTargetN;
+      if (sAria) sAria.value = String(appState.aria);
+      if (sSeed) sSeed.value = appState.ppsStart;
+      if (iSeed) iSeed.value = appState.ppsStart;
+      if (sConf) sConf.value = appState.confForm;
+    }
+
+    async function saveAppState() {
+      const ind = document.getElementById('status-save-indicator');
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          if (ind) ind.textContent = `Tersimpan di sesi`;
+        } catch (err) {
+          if (ind) ind.textContent = `Mode lokal aktif`;
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, appState, saved);
+          }
+        } catch (err) {
+          // Proceed with initial default state
+        }
+      }
+
+      syncInputsFromState();
+      setBookTilt(appState.bookTilt || `gentle`);
+      selectCaseStudy(appState.activeCase || `hillsburg`);
+      renderFlaps();
+
+      ['nonstat', 'mus', 'variables'].forEach(function (m) {
+        const btn = document.getElementById('method-' + m);
+        if (btn) btn.classList.toggle('active', m === appState.method);
+      });
+
+      if (!appState.selectedSampleIds || appState.selectedSampleIds.length === 0) {
+        runSampleSelection();
+      } else {
+        updateSamplingReadout();
+        renderSampleTable();
+        renderInspector();
+        renderFindingsTable();
+        recalculateEvaluation();
+        updateLeftTelemetry();
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      initThreeEngine();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
