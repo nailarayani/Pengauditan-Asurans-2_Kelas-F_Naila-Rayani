@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arsitektur Workflow Audit Sampling - PT Nusantara Medika Distribusi</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="[suspicious link removed]" rel="stylesheet">
+  <!-- Mermaid.js untuk Diagram Visual Otomatis -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <style>
+    :root {
+      --primary-navy: #1F4E79;
+      --secondary-blue: #2F5496;
+      --accent-blue: #4472C4;
+      --bg-light: #F4F7FA;
+      --card-border: #E2E8F0;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      color: #333;
+    }
+
+    /* Header Banner */
+    .workflow-header {
+      background: linear-gradient(135deg, var(--primary-navy), var(--secondary-blue));
+      color: white;
+      padding: 30px 20px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      margin-bottom: 30px;
+    }
+
+    /* Phase Containers */
+    .phase-badge {
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    /* Step Cards */
+    .step-card {
+      background: #FFFFFF;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: all 0.25s ease-in-out;
+      cursor: pointer;
+      position: relative;
+      border-left: 5px solid #CBD5E1;
+    }
+
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 16px rgba(47, 84, 150, 0.12);
+      border-left-color: var(--accent-blue);
+    }
+
+    .step-card.active {
+      border-left-color: var(--primary-navy);
+      background-color: #F8FAFC;
+      box-shadow: 0 4px 12px rgba(31, 78, 121, 0.15);
+    }
+
+    .step-number {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--secondary-blue);
+      background: #EBF3FB;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    /* Diagram Container */
+    .diagram-container {
+      background: white;
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    /* Detail Inspector Panel */
+    .inspector-panel {
+      position: sticky;
+      top: 20px;
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+    }
+
+    .formula-badge {
+      background-color: #E2EFDA;
+      color: #276A3C;
+      font-family: 'Courier New', monospace;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Banner -->
+  <div class="workflow-header text-center">
+    <div class="container">
+      <span class="badge bg-light text-primary px-3 py-2 mb-2 rounded-pill fw-bold">
+        <i class="fa-solid fa-graduation-cap me-1"></i> AUDITING 2 • METODOLOGI BAB 15
+      </span>
+      <h2 class="fw-bold mb-1">Arsitektur Alur Kerja Audit Sampling Atribut</h2>
+      <h5 class="fw-light opacity-90">Siklus Penjualan dan Penagihan — PT Nusantara Medika Distribusi</h5>
+      <p class="small text-light opacity-75 mb-0">Pengujian Pengendalian (TOC) & Pengujian Substantif Transaksi (STOT)</p>
+    </div>
+  </div>
+
+  <div class="container-fluid px-lg-5 pb-5">
+    
+    <!-- KPI Ringkasan Perencanaan PT NMD -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card p-3 border-0 shadow-sm rounded-4">
+          <small class="text-muted fw-bold">POPULASI (N)</small>
+          <h4 class="text-primary mb-0 fw-bold">12.500 Faktur</h4>
+          <small class="text-secondary">Jan s.d. Des 2026</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 border-0 shadow-sm rounded-4">
+          <small class="text-muted fw-bold">SAMPEL RENCANA (n)</small>
+          <h4 class="text-primary mb-0 fw-bold">93 Transaksi</h4>
+          <small class="text-secondary">Statistical Attributes</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 border-0 shadow-sm rounded-4">
+          <small class="text-muted fw-bold">AMBANG TOLERANSI (TER)</small>
+          <h4 class="text-danger mb-0 fw-bold">5,0% (ARO: 5%)</h4>
+          <small class="text-secondary">Confidence Level 95%</small>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3 border-0 shadow-sm rounded-4">
+          <small class="text-muted fw-bold">ESTIMASI DEVIASI (EPER)</small>
+          <h4 class="text-success mb-0 fw-bold">1,0%</h4>
+          <small class="text-secondary">Expected Exception Rate</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      
+      <!-- Kolom Kiri: 3 Fase Alur 14 Langkah (Arens et al.) -->
+      <div class="col-lg-7">
+        
+        <!-- FASE 1: PERENCANAAN SAMPEL -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center mb-3">
+            <span class="phase-badge bg-primary text-white me-2">FASE I</span>
+            <h5 class="fw-bold mb-0 text-dark">Merencanakan Sampel (Langkah 1 - 9)</h5>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(1)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">1</span>
+              <div>
+                <h6 class="fw-bold mb-0">Menyatakan Tujuan Pengujian Audit</h6>
+                <small class="text-muted">Menguji efektivitas operasi pengendalian internal & kewajaran transaksi penjualan.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(2)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">2</span>
+              <div>
+                <h6 class="fw-bold mb-0">Memutuskan Penggunaan Audit Sampling</h6>
+                <small class="text-muted">Memilih metode sampling atribut statistik untuk populasi bernilai transaksi tinggi.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(3)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">3</span>
+              <div>
+                <h6 class="fw-bold mb-0">Mendefinisikan Atribut & Kondisi Deviasi (*Exceptions*)</h6>
+                <small class="text-muted">Atribut A (Persetujuan Kredit) & Atribut B (3-Way Match Surat Jalan vs Faktur).</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(4)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">4</span>
+              <div>
+                <h6 class="fw-bold mb-0">Mendefinisikan Populasi & Unit Sampling</h6>
+                <small class="text-muted">Faktur penjualan individual bernomor urut tercetak (FP-2026-0001 s.d. FP-2026-12500).</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(5)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">5</span>
+              <div>
+                <h6 class="fw-bold mb-0">Menetapkan TER, ARO, dan EPER</h6>
+                <small class="text-muted">TER = 5,0%, ARO = 5% (Keyakinan 95%), EPER = 1,0%.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(6)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">6</span>
+              <div>
+                <h6 class="fw-bold mb-0">Menentukan Ukuran Sampel Awal (Initial Sample Size)</h6>
+                <small class="text-muted">Menggunakan tabel AICPA / formula binomial atribut &rarr; Diperoleh <b>n = 93 faktur</b>.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FASE 2: MEMILIH SAMPEL & MELAKUKAN PROSEDUR AUDIT -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center mb-3">
+            <span class="phase-badge bg-warning text-dark me-2">FASE II</span>
+            <h5 class="fw-bold mb-0 text-dark">Memilih Sampel & Menjalankan Prosedur (Langkah 10 - 11)</h5>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(7)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">7</span>
+              <div>
+                <h6 class="fw-bold mb-0">Memilih Sampel Secara Acak Sistematik</h6>
+                <small class="text-muted">Interval sampling: 12.500 / 93 &approx; 134 dengan nomor awal acak.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(8)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">8</span>
+              <div>
+                <h6 class="fw-bold mb-0">Melaksanakan Prosedur Audit (TOC & STOT)</h6>
+                <small class="text-muted">Vouching fisik dokumen, uji batas plafon, dan verifikasi fisik log ekspedisi.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FASE 3: MENGEVALUASI HASIL -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center mb-3">
+            <span class="phase-badge bg-danger text-white me-2">FASE III</span>
+            <h5 class="fw-bold mb-0 text-dark">Mengevaluasi Hasil & Pengambilan Keputusan (Langkah 12 - 14)</h5>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(9)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">9</span>
+              <div>
+                <h6 class="fw-bold mb-0">Generalisasi dari Sampel ke Populasi (Hitung CUER)</h6>
+                <small class="text-muted">Menghitung Tingkat Deviasi Batas Atas (Computed Upper Exception Rate).</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card" onclick="showStepDetail(10)">
+            <div class="d-flex align-items-center">
+              <span class="step-number">10</span>
+              <div>
+                <h6 class="fw-bold mb-0">Menganalisis Penyimpangan & Merumuskan Tindakan Korektif</h6>
+                <small class="text-muted">Evaluasi kualitatif atas temuan overbilling, pelampauan plafon, dan usulan AJE.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualisasi Alur Diagram Otomatis -->
+        <div class="diagram-container mt-4">
+          <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-diagram-project me-2"></i> Diagram Logika Keputusan Sampling (Decision Tree)</h6>
+          <div class="mermaid">
+graph TD
+    A[Populasi N = 12.500 Faktur PT NMD] --> B[Tetapkan Parameter: ARO=5%, TER=5%, EPER=1%]
+    B --> C[Hitung Ukuran Sampel n = 93]
+    C --> D[Uji Sampel Lapangan: Atribut A & B]
+    D --> E{Apakah Ada Deviasi?}
+    E -- Tidak (d = 0) --> F[SER = 0%, CUER = 3,2% <= TER]
+    E -- Ya (d >= 2) --> G[Hitung CUER Aktual]
+    F --> H[Terima Pengendalian: CR = Low]
+    G --> I{CUER <= TER?}
+    I -- Ya --> H
+    I -- Tidak (CUER > 5%) --> J[Tolak Pengendalian: Naikkan CR ke High]
+    J --> K[Perluas Uji Substantif Saldo / Konfirmasi Piutang]
+    J --> L[Buat Usulan Jurnal Penyesuaian AJE]
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kolom Kanan: Detail Inspector Panel (Konteks Kasus PT NMD) -->
+      <div class="col-lg-5">
+        <div class="inspector-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-secondary" id="detailStepBadge">Langkah Terpilih</span>
+            <small class="text-muted fw-bold">INSPEKTOR AUDIT LAPANGAN</small>
+          </div>
+          
+          <h5 class="fw-bold text-primary mb-2" id="detailTitle">Pilih Salah Satu Langkah Workflow</h5>
+          <p class="text-muted small" id="detailDescription">Klik pada kartu alur kerja di sebelah kiri untuk menelaah detail metodologi, rumus matematis, serta penerapannya langsung pada kasus PT Nusantara Medika Distribusi.</p>
+          
+          <hr>
+
+          <div id="caseApplicationSection">
+            <h6 class="fw-bold text-dark"><i class="fa-solid fa-stethoscope me-2 text-danger"></i>Penerapan Riil pada PT NMD:</h6>
+            <div class="p-3 bg-light rounded-3 border mb-3 small" id="detailApplication">
+              Silakan pilih salah satu tahapan kerja audit untuk melihat data spesifik yang diuji.
+            </div>
+
+            <h6 class="fw-bold text-dark"><i class="fa-solid fa-calculator me-2 text-success"></i>Formulasi Standar Audit (Arens):</h6>
+            <div class="p-3 bg-light rounded-3 border small" id="detailFormula">
+              -
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    // Inisialisasi Diagram Mermaid
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    // Bank Data Workflow 14 Langkah Audit Sampling
+    const stepData = {
+      1: {
+        badge: "Fase I • Langkah 1",
+        title: "Menyatakan Tujuan Pengujian Audit",
+        desc: "Menetapkan secara formal tujuan audit atas transaksi penjualan. Tujuannya adalah memverifikasi apakah pengendalian internal siklus penjualan berjalan efektif serta memverifikasi ada tidaknya salah saji moneter dalam jurnal penjualan dan penerimaan kas.",
+        app: "Pada PT Nusantara Medika Distribusi, tujuannya menguji asersi Keterjadian (Occurrence) dan Akurasi (Accuracy) pada penjualan alat-alat ICU/kesehatan bernilai tinggi agar terhindar dari klaim fiktif atau penggelembungan faktur.",
+        formula: "Tujuan Audit Spesifik = Pengujian Pengendalian (TOC) + Pengujian Substantif Transaksi (STOT)"
+      },
+      2: {
+        badge: "Fase I • Langkah 2",
+        title: "Memutuskan Penggunaan Audit Sampling",
+        desc: "Auditor mempertimbangkan apakah audit sampling lebih efisien dibandingkan pengujian 100% atau tanpa sampling. Sampling atribut digunakan karena volume transaksi sangat besar dan pengendalian internal didesain otomatis.",
+        app: "Volume penjualan PT NMD mencapai 12.500 transaksi per tahun. Menguji 100% tidak efisien dari sisi waktu dan biaya (cost-benefit analysis).",
+        formula: "Sampling Layak jika: Biaya Audit Sampel << Biaya Pemeriksaan Sensus 100%"
+      },
+      3: {
+        badge: "Fase I • Langkah 3",
+        title: "Mendefinisikan Atribut & Kondisi Deviasi",
+        desc: "Auditor mendefinisikan dengan presisi apa yang dianggap sebagai kepatuhan dan apa yang dihitung sebagai penyimpangan (exception).",
+        app: "<b>Atribut A:</b> Terdapat paraf/tanda tangan persetujuan kredit oleh Manajer Kredit sebelum barang dikirim.<br><b>Atribut B:</b> Kuantitas dan deskripsi pada Surat Jalan cocok 100% dengan Faktur Penjualan komersial (3-Way Match).",
+        formula: "Kondisi Deviasi = Dokumen tidak diparaf ATAU Qty Faktur != Qty Fisik Surat Jalan"
+      },
+      4: {
+        badge: "Fase I • Langkah 4",
+        title: "Mendefinisikan Populasi & Unit Sampling",
+        desc: "Populasi mencakup seluruh transaksi dalam periode berjalan. Unit sampling adalah entitas fisik/elektronik terkecil yang ditarik untuk diperiksa.",
+        app: "<b>Populasi:</b> 12.500 Faktur Penjualan PT NMD bertanggal 1 Jan - 31 Des 2026.<br><b>Unit Sampling:</b> Nomor Faktur Penjualan (FP-2026-XXXX).",
+        formula: "N = 12.500 unit transaksi individual"
+      },
+      5: {
+        badge: "Fase I • Langkah 5",
+        title: "Menetapkan TER, ARO, dan EPER",
+        desc: "Menentukan ambang batas deviasi yang dapat ditoleransi auditor tanpa membatalkan efektivitas pengendalian, risiko salah terima, dan perkiraan deviasi historis.",
+        app: "<b>ARO = 5%</b> (Tingkat Keyakinan 95%) karena auditor berniat mengandalkan pengendalian untuk menekan Control Risk.<br><b>TER = 5,0%</b><br><b>EPER = 1,0%</b> (Berdasarkan audit tahun sebelumnya).",
+        formula: "Precision = TER - EPER = 5,0% - 1,0% = 4,0%"
+      },
+      6: {
+        badge: "Fase I • Langkah 6",
+        title: "Menentukan Ukuran Sampel Awal (n)",
+        desc: "Menggunakan tabel sampling atribut standar (Arens Bab 15) untuk mempertemukan ARO 5%, TER 5%, dan EPER 1%.",
+        app: "Berdasarkan tabel distribusi Poisson/Binomial Arens, perpotongan TER 5% dan EPER 1% menghasilkan <b>n = 93 faktur</b>.",
+        formula: "n = f(ARO, TER, EPER) -> n = 93 faktur sampel"
+      },
+      7: {
+        badge: "Fase II • Langkah 7",
+        title: "Memilih Sampel Secara Acak Sistematik",
+        desc: "Memastikan seluruh faktur dalam populasi memiliki kesempatan yang sama untuk terpilih tanpa bias subjektif auditor.",
+        app: "Auditor menghitung interval: 12.500 / 93 = 134. Mengundi angka awal antara 1 s.d. 134 (misal nomor 42), lalu menarik faktur setiap kelipatan 134.",
+        formula: "Interval Sampling (k) = N / n = 12.500 / 93 = 134"
+      },
+      8: {
+        badge: "Fase II • Langkah 8",
+        title: "Melaksanakan Prosedur Audit di Lapangan",
+        desc: "Auditor memeriksa dokumen fisik/elektronik pendukung dari 93 faktur terpilih untuk menguji kepatuhan atribut.",
+        app: "Ditemukan deviasi riil:<br>1. <b>FP-2026-105:</b> Tanpa paraf kredit (Atribut A).<br>2. <b>FP-2026-106:</b> Faktur 10 unit Autoclave, Surat Jalan hanya 8 unit / Overbilling 2 unit (Atribut B).",
+        formula: "Sample Exception Rate (SER) = Jumlah Deviasi Ditemukan (d) / n"
+      },
+      9: {
+        badge: "Fase III • Langkah 9",
+        title: "Menghitung CUER (Generalisasi ke Populasi)",
+        desc: "Menghitung batas atas deviasi tertinggi dalam populasi pada tingkat keyakinan 95% (ARO 5%).",
+        app: "Jika ditemukan 2 deviasi pada 93 sampel, dari tabel Arens diperoleh <b>CUER = 6,7%</b>. Nilai ini melampaui TER sebesar 5,0%.",
+        formula: "CUER = (Faktor Tabel Binomial / n) * 100% -> 6,7% > TER 5,0%"
+      },
+      10: {
+        badge: "Fase III • Langkah 10",
+        title: "Menganalisis Deviasi & Merumuskan Keputusan",
+        desc: "Karena CUER (6,7%) > TER (5,0%), auditor menolak efektivitas pengendalian internal. Pengendalian dinilai cacat, sehingga risiko pengendalian dinaikkan ke High.",
+        app: "Auditor memperluas konfirmasi saldo piutang dan mengajukan Usulan Jurnal Penyesuaian (AJE) untuk membatalkan overbilling dan penjualan pisah batas (FP-2026-109).",
+        formula: "IF CUER > TER -> Tolak Pengendalian -> Naikkan Prosedur Substantif Saldo"
+      }
+    };
+
+    function showStepDetail(stepId) {
+      // Hapus status active pada semua kartu
+      document.querySelectorAll('.step-card').forEach(el => el.classList.remove('active'));
+      
+      // Beri status active pada kartu yang diklik
+      event.currentTarget.classList.add('active');
+
+      const data = stepData[stepId];
+      if (data) {
+        document.getElementById('detailStepBadge').innerText = data.badge;
+        document.getElementById('detailTitle').innerText = data.title;
+        document.getElementById('detailDescription').innerText = data.desc;
+        document.getElementById('detailApplication').innerHTML = data.app;
+        document.getElementById('detailFormula').innerHTML = `<span class="formula-badge">${data.formula}</span>`;
+      }
+    }
+
+    // Tampilkan langkah 1 secara default
+    window.onload = function() {
+      const firstCard = document.querySelector('.step-card');
+      if (firstCard) firstCard.click();
+    };
+  </script>
+</body>
+</html>
